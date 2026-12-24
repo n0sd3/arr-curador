@@ -25,6 +25,22 @@ def test_restricoes():
     assert v("X S01E01 LEGENDADO") == ["rejeitar"]
 
 
+def test_valores_escritos_como_pessoa():
+    t = "nunca x265, nunca web-dl, nada do bj share, sem censura não quero, nunca vp9"
+    r = p.validar({"obrigatorias": [{"campo": c, "valor": v, "acao": "rejeitar", "trecho": t[:9]} for c, v in
+                                    (("proibir_codec", "x265"), ("proibir_fonte", "web-dl"), ("proibir_indexador", "bj share"), ("proibir_termo", "sem censura"), ("proibir_codec", "vp9"))]}, t)
+    assert [x["valor"] for x in r["descartadas"]] == [None]
+    v = lambda t, i="": [m for _, m in p.violacoes(r, leitor.fatos(t, 10**9, 5, i), t)]
+    assert "codec proibido: hevc" in v("X 1080p x265") and "fonte proibida: webdl" in v("X 1080p WEB-DL H.264")
+    assert v("X H.264", "BJ-Share") and v("X.SEM.CENSURA.H.264") and not v("X 1080p BluRay H.264")
+    q = pol(("proibir_termo", "ts", "rejeitar")); assert p.violacoes(q, leitor.fatos("Monsters"), "Monsters") == []
+
+
+def test_fato_desconhecido_em_regra_obrigatoria_pergunta():
+    q = pol(("tamanho_maximo_gb", "3", "rejeitar"), ("proibir_codec", "av1", "rejeitar"), ("resolucao_maxima", "1080", "rejeitar"))
+    assert [a for a, _ in p.violacoes(q, leitor.fatos("X S01E01"), "X S01E01")] == ["perguntar"] * 3
+
+
 def test_nota_ordena_pelas_preferencias():
     q, u = pol(audio_pt=10, hevc=6), lambda t, gb=2, s=20: p.utilidade(q, leitor.fatos(t, gb * 1e9, s), 1)
     assert u("X 1080p DUBLADO H.264") > u("X 1080p LEGENDADO HEVC") > u("X 1080p H.264")

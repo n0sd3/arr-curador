@@ -58,7 +58,7 @@ async def _faxina(): db.faxina(CFG.get("historico_dias", 90))
 async def vida(_):
     semear()
     ts = [asyncio.create_task(laco(*x)) for x in (("historico", tarefas.historico, CFG.get("historico_s", 180)), ("reenvio", tarefas.reenviar, CFG.get("reenvio_s", 120)),
-                                                  ("reputacao", tarefas.reputacao, 86400, 60), ("faxina", _faxina, 86400, 90))]
+                                                  ("reputacao", tarefas.reputacao, 86400, 60), ("faxina", _faxina, 86400, 90), ("políticas", recompilar, 300, 30))]
     yield
     for t in ts: t.cancel()
 
@@ -68,7 +68,7 @@ app = FastAPI(lifespan=vida, docs_url=None, redoc_url=None, openapi_url=None)
 
 @app.middleware("http")
 async def porta(req: Request, prox):
-    if req.url.path == "/saude" or req.url.path.startswith("/torznab/"): return await prox(req)  # o gateway confere a própria chave
+    if (cam := req.scope["path"]) == "/saude" or cam.startswith("/torznab/"): return await prox(req)  # o gateway confere a própria chave
     ok = False
     try:
         tipo, v = req.headers.get("authorization", "").split(" ", 1)
@@ -105,14 +105,14 @@ async def api_torznab(alvo: str, quais: str, req: Request):
         if p.get("t") == "caps": return xml(await gw.caps(alvo, quais))
         rss = not any(p.get(k) for k in ("q", "season", "ep", "tvdbid", "imdbid", "tmdbid", "rid", "tvmazeid"))
         try: origem = "rss" if rss else "busca" if await arrs[alvo].busca_automatica_ativa() else "interativa"
-        except Exception: origem = "busca"  # noqa: BLE001 - sem resposta do *arr: trata como automática, a opção mais restrita
+        except Exception: origem = "incerta"  # noqa: BLE001 - indexador só manual fica fora e nada é reenviado depois
         itens = await gw.buscar(alvo, quais, p, automatico=origem != "interativa")
     except torznab.ErroIndexador as e: return xml(torznab.erro(900, str(e)))
     try:
         await motor.processar(alvo, origem, itens)
     except Exception:  # noqa: BLE001 - motor quebrado: devolve sem marca; o perfil do Curador (mínimo 1) não baixa nada às cegas
         log.exception("motor falhou; repassando sem veredito")
-        for i in itens: i["saida"] = leitor.limpar(i["titulo"])
+        for i in itens: i["saida"] = leitor.intacto(i["titulo"])
     return xml(torznab.montar(itens))
 
 
@@ -148,7 +148,7 @@ async def estado():
 async def opcoes(req: Request):
     d = await req.json()
     regras = {"submodo": lambda v: v in ("ia", "hibrido"), "reserva": lambda v: v in ("regras", "tradicional", "esperar"), "simular": lambda v: isinstance(v, bool),
-              "prazo_s": lambda v: type(v) is int and 5 <= v <= 85, "max_candidatos": lambda v: type(v) is int and 2 <= v <= 12, "margem_direta": lambda v: type(v) is int and 5 <= v <= 100}
+              "prazo_s": lambda v: type(v) is int and 5 <= v <= 55, "max_candidatos": lambda v: type(v) is int and 2 <= v <= 12, "margem_direta": lambda v: type(v) is int and 5 <= v <= 100}
     for k, v in d.items():
         if k not in regras or not regras[k](v): raise HTTPException(422, f"valor inválido para {k}")
     for k, v in d.items(): db.gravar(k, v)
@@ -157,8 +157,9 @@ async def opcoes(req: Request):
 
 @app.post("/api/reler")
 async def reler():
-    """Descarta a memória curta (obras, perfis, arquivos) para enxergar na hora o que mudou no *arr."""
+    """Descarta a memória curta (obras, perfis, arquivos, buscas) para enxergar na hora o que mudou no *arr."""
     for a in arrs.values(): a.esquecer()
+    gw.mem.clear()
     return {"ok": True}
 
 
@@ -218,7 +219,7 @@ async def obras(q: str = ""):
 
 
 # --- preferências
-def texto_efetivo(escopo, texto):
+def acima_de(escopo):
     p = escopo.split(":")
     acima = ["global"] if escopo != "global" else []
     if p[0] in ("obra", "temporada"):
@@ -228,7 +229,19 @@ def texto_efetivo(escopo, texto):
             tipo = "tipo:anime" if o and o.get("seriesType") == "anime" else "tipo:serie"
         acima.append(tipo)
     if p[0] == "temporada": acima.append(f"obra:{p[1]}:{p[2]}")
-    blocos = [r["texto"] for e in acima if (r := db.um("select texto from prefs where escopo=?", e))]
+    return [r for e in acima if (r := db.um("select * from prefs where escopo=?", e))]
+
+
+async def compilar(escopo, texto):
+    pol = await politica.compilar(llm, texto_efetivo(escopo, texto))
+    tem = {r["campo"] for r in pol["obrigatorias"]}
+    gerais = [x for r in acima_de(escopo) for x in json.loads(r["politica"])["obrigatorias"]]
+    pol["dispensadas"] = sorted({f"{x['campo'].replace('_', ' ')}: {x['valor']}" for x in gerais if x["campo"] not in tem})  # a pessoa confere se era isso mesmo
+    return pol
+
+
+def texto_efetivo(escopo, texto):
+    blocos = [r["texto"] for r in acima_de(escopo)]
     if not blocos: return texto
     return "\n\n".join(["[GERAL]\n" + "\n".join(blocos), "[ESPECÍFICO: em conflito com o geral, vale este, inclusive zerando pesos que ele dispensa]\n" + texto])
 
@@ -250,7 +263,7 @@ async def interpretar(req: Request):
     if "sonarr" in arrs: await arrs["sonarr"].obras()
     txt = texto_efetivo(d["escopo"], d["texto"].strip())
     k = "politica:" + str(hash_(txt))
-    pol = db.lembrar(k) or await politica.compilar(llm, txt)
+    pol = db.lembrar(k) or await compilar(d["escopo"], d["texto"].strip())
     db.guardar(k, pol, 86400)
     return pol
 
@@ -265,25 +278,34 @@ async def gravar_pref(req: Request):
     d = await req.json()
     pol = await interpretar(req)
     db.x("insert or replace into prefs values(?,?,?,?,?)", d["escopo"], str(d.get("nome") or d["escopo"])[:200], d["texto"].strip(), json.dumps(pol, ensure_ascii=False), time.time())
-    motor._em_fundo(recompilar(d["escopo"]))
+    herdar(d["escopo"])
     return pol
 
 
-async def recompilar(mudou):
-    """Escopos mais específicos herdam o texto de cima; quando ele muda, a política deles é refeita."""
-    for r in db.x("select * from prefs where escopo<>? order by length(escopo)", mudou):
+def herdar(mudou):
+    """Escopos mais específicos herdam o texto de cima. Ficam pendentes (gravado no banco) até a IA refazer a política deles."""
+    for r in db.x("select * from prefs where escopo<>?", mudou):
         if mudou == "global" or (mudou.startswith("tipo:") and r["escopo"].split(":")[0] in ("obra", "temporada")) or r["escopo"].startswith(mudou.replace("obra:", "temporada:") + ":"):
-            for _ in range(5):
-                try:
-                    pol = await politica.compilar(llm, texto_efetivo(r["escopo"], r["texto"]))
-                    db.x("update prefs set politica=? where escopo=? and texto=?", json.dumps(pol, ensure_ascii=False), r["escopo"], r["texto"]); break
-                except IAIndisponivel: await asyncio.sleep(120)
+            db.x("update prefs set politica=? where escopo=?", json.dumps({**json.loads(r["politica"]), "pendente": True}, ensure_ascii=False), r["escopo"])
+    motor._em_fundo(recompilar())
+
+
+async def recompilar():
+    if "sonarr" in arrs: await arrs["sonarr"].obras()
+    for r in db.x("select * from prefs order by length(escopo)"):
+        if not json.loads(r["politica"]).get("pendente"): continue
+        texto = texto_efetivo(r["escopo"], r["texto"])
+        try: pol = await compilar(r["escopo"], r["texto"])
+        except IAIndisponivel: return  # a tarefa periódica tenta de novo
+        except (ValueError, TypeError) as e: log.warning("política de %s não refeita: %s", r["escopo"], e); continue
+        if texto_efetivo(r["escopo"], r["texto"]) == texto:  # senão mudou de novo no meio: continua pendente
+            db.x("update prefs set politica=? where escopo=? and texto=?", json.dumps(pol, ensure_ascii=False), r["escopo"], r["texto"])
 
 
 @app.delete("/api/preferencias/{escopo}")
 async def apagar_pref(escopo: str):
     db.x("delete from prefs where escopo=?", escopo)
-    motor._em_fundo(recompilar(escopo))
+    herdar(escopo)
     return {"ok": True}
 
 
@@ -426,9 +448,9 @@ async def aplicar(id: int, n: int, req: Request):
     else:
         if x["tipo"] == "preferencia":
             if "sonarr" in arrs: await arrs["sonarr"].obras()
-            pol = await politica.compilar(llm, texto_efetivo(x["escopo"], x["texto"]))
+            pol = await compilar(x["escopo"], x["texto"])
             db.x("insert or replace into prefs values(?,?,?,?,?)", x["escopo"], x["nome"], x["texto"], json.dumps(pol, ensure_ascii=False), time.time())
-            motor._em_fundo(recompilar(x["escopo"])); ret = {"politica": pol}
+            herdar(x["escopo"]); ret = {"politica": pol}
         elif x["tipo"] == "saber": gravar_saber(x["escopo"], x["nome"], x["texto"])
         elif x["tipo"] == "licao": db.x("insert into licoes(ts,escopo,texto,origem) values(?,?,?,'conversa')", time.time(), x["escopo"], x["texto"])
         else: db.gravar(x["tipo"], x["texto"])

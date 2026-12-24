@@ -20,20 +20,24 @@ class LLM:
     async def json(self, sistema, usuario, esquema, fila="fundo", max_tokens=500, prazo=40):
         if not self.provs: raise IAIndisponivel("nenhum provedor configurado")
         if time.time() < self.pausa_ate: raise IAIndisponivel(f"em pausa após falha: {self.ultimo_erro}")
+        fim, grave = time.time() + prazo, False
         try:
-            async with asyncio.timeout(prazo):
-                async with self.vaga:
-                    for p in self.provs:
-                        try: return await self._um(p, sistema, usuario, esquema, fila, max_tokens)
-                        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as e:
-                            self.uso["falhas"] += 1
-                            self.ultimo_erro = f"{p['modelo']}: {type(e).__name__} {str(e)[:150]}"
-                            log.warning("provedor falhou: %s", self.ultimo_erro)
-        except TimeoutError:
-            self.ultimo_erro = f"sem resposta em {prazo}s"
-            raise IAIndisponivel(self.ultimo_erro) from None
-        self.pausa_ate = time.time() + 60  # disjuntor: não repete a falha a cada release
-        raise IAIndisponivel(self.ultimo_erro)
+            async with asyncio.timeout(prazo): await self.vaga.acquire()
+        except TimeoutError: raise IAIndisponivel("a fila da IA não andou a tempo") from None  # não é falha do provedor: sem disjuntor
+        try:
+            for n, p in enumerate(self.provs):
+                cota = (fim - time.time()) / (len(self.provs) - n)  # um provedor travado não consome o tempo dos seguintes
+                if cota < 1: break
+                try:
+                    async with asyncio.timeout(cota): return await self._um(p, sistema, usuario, esquema, fila, max_tokens)
+                except (httpx.HTTPError, TimeoutError, ValueError, KeyError, IndexError, TypeError) as e:
+                    grave = grave or not isinstance(e, TimeoutError) or cota >= 15  # estourar um prazo curto não prova que a IA caiu
+                    self.uso["falhas"] += 1
+                    self.ultimo_erro = f"{p['modelo']}: {type(e).__name__} {str(e)[:150] or f'sem resposta em {cota:.0f}s'}"
+                    log.warning("provedor falhou: %s", self.ultimo_erro)
+        finally: self.vaga.release()
+        if grave: self.pausa_ate = time.time() + 60  # disjuntor: não repete a falha a cada release
+        raise IAIndisponivel(self.ultimo_erro or "prazo esgotado")
 
     async def _um(self, p, sistema, usuario, esquema, fila, max_tokens):
         t0 = time.time()

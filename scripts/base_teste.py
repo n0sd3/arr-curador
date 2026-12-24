@@ -1,5 +1,5 @@
 """Funções do ambiente de teste: raízes, cliente de download simulado, indexadores e obras."""
-import json, os
+import asyncio, json, os
 
 from app.arr import Arr
 
@@ -7,6 +7,14 @@ from app.arr import Arr
 def arrs():
     return Arr("sonarr", os.environ.get("SONARR_URL", "http://sonarr:8989"), os.environ["TESTE_SONARR_KEY"]), \
         Arr("radarr", os.environ.get("RADARR_URL", "http://radarr:7878"), os.environ["TESTE_RADARR_KEY"])
+
+
+async def cmd(a, nome, **k):
+    c = await a.req("POST", "command", {"name": nome, **k})
+    for _ in range(90):
+        await asyncio.sleep(1)
+        c = await a.get(f"command/{c['id']}")
+        if c["status"] in ("completed", "failed"): return c
 
 
 async def base(a):

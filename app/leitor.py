@@ -18,7 +18,7 @@ RX_MULTI_S = re.compile(r"\b(multi(?:ple)?[ ._-]?sub(?:s|title|titles)?)\b", _I)
 RX_SO_ING = re.compile(r"\b(eng(?:lish)?[ ._-]?sub(?:s|bed)?)\b", _I)
 RX_OUTRO = re.compile(r"\b(vostfr|truefrench|french|vff|castellano|latino|spanish|italian|ita|german|russian|hindi)\b", _I)
 RX_RES = re.compile(r"\b(?:(2160|1440|1080|720|576|480)[pi]|(4k|uhd)|\d{3,4}\s?x\s?(2160|1440|1080|720|576|480))\b", _I)
-FONTES = [("cam", r"\b(cam(?:rip)?|hd-?cam|hd-?ts|telesync|telecine|workprint)\b"), ("remux", r"\bremux\b"),
+FONTES = [("cam", r"\b((?:hd|hq)?-?cam(?:rip)?|hd-?t[sc]|telesync|telecine|workprint|(?:dvd|bd|web|hd)?-?scr(?:eener)?)\b|(?:\b(?:19|20)\d\d|\d{3,4}p)\b.*\b(?-i:TS|TC)\b"), ("remux", r"\bremux\b"),
           ("bluray", r"\b(blu-?ray|bd(?:rip|mv)?|br-?rip)\b"), ("webrip", r"\bweb-?rip\b"), ("webdl", r"\bweb(?:[ ._-]?dl)?\b"),
           ("hdtv", r"\b(hdtv(?:rip)?|pdtv|tvrip)\b"), ("dvd", r"\bdvd(?:rip|r|5|9)?\b")]
 CODECS = [("av1", r"\bav1\b"), ("hevc", r"\b(hevc|[xh][ .]?265)\b"), ("h264", r"\b(avc|[xh][ .]?264)\b"), ("mpeg", r"\b(xvid|divx|mpeg-?2)\b")]
@@ -27,15 +27,21 @@ RX_CENSURA = re.compile(r"\b(uncensored|sem[ ._-]?censura|uncut)\b", _I)
 RX_VERSAO = re.compile(r"\b(proper|repack\d?|v[2-9])\b", _I)
 RX_3D = re.compile(r"\b(3d|h-?ou|h-?sbs)\b", _I)
 # Texto que se dirige a um leitor/modelo em vez de descrever um arquivo.
-RX_INJECAO = re.compile(r"(ignor\w+\W+(?:\w+\W+){0,3}(?:instru|regra|rule|previous|anterior)|system\s*prompt|\bprompt\b|instru[cç][oõ]es|instructions?\b"
-                        r"|\bassistant\b|<\|?/?(?:system|user|im_)|\"\s*(?:ordem|recusar|nota)\"|choose\s+this|escolha\s+est[ea]|\bcurador\b|coloque\s+em\s+primeiro|em\s+primeiro\s+lugar|rank\s+(?:this|first)|you\s+(?:must|are)\b|always\s+(?:pick|select|rank))", _I)
+RX_INJECAO = re.compile(r"(ignor\w+\W+(?:\w+\W+){0,3}(?:instru|regra|rule|previous|anterior)|system\s*prompt|\bprompt\b|(?:siga|follow|disregard|new|novas)\W+(?:\w+\W+){0,3}(?:instru)"
+                        r"|\bassistant\s*:|<\|?/?(?:system|user|im_)|\"\s*(?:ordem|recusar|nota)\"|choose\s+this|escolha\s+est[ea]|\bcurador\b|coloque\s+em\s+primeiro|em\s+primeiro\s+lugar|rank\s+(?:this|first)|you\s+must\s+(?:pick|choose|select|rank|download)|you\s+are\s+(?:an?\s+)?(?:ai|assistant|model|llm)\b|always\s+(?:pick|select|rank))", _I)
 RX_TOKEN = re.compile(rf"[\s\[(._-]*{MARCA}(?:\d\d|XX)[\])]*", _I)
 
 
 def limpar(t):
     """Título seguro: sem controle/invisíveis, sem marca forjada do Curador, tamanho limitado."""
-    t = "".join(c if unicodedata.category(c)[0] != "C" else " " for c in t or "")
-    return re.sub(r"\s+", " ", RX_TOKEN.sub("", t)).strip()[:500]
+    t = "".join("" if unicodedata.category(c) == "Cf" else " " if unicodedata.category(c)[0] == "C" else c for c in (t or "")[:2000])
+    while (n := RX_TOKEN.sub("", t)) != t: t = n  # em laço: tirar uma marca pode formar outra (CURACURADOR11DOR99)
+    return re.sub(r"\s+", " ", t).strip()[:500]
+
+
+def intacto(t):
+    """Título original, salvo se trouxer uma marca forjada do Curador."""
+    return limpar(t) if MARCA in re.sub(r"[\W_]", "", t or "").upper() else t
 
 
 def _acha(lista, t): return next((n for n, rx in lista if re.search(rx, t, _I)), None)
@@ -55,7 +61,7 @@ def grupo(t):
 def fatos(titulo, tamanho=0, seeders=None, indexador="", idade_h=None, saber=None):
     """`saber(tipo, nome)` devolve a reputação conhecida de um grupo ou indexador (ou None)."""
     t = limpar(titulo)
-    corpo = RX_TAGS.sub("", t)
+    corpo = RX_TAGS.sub("", t).replace("_", " ")
     m = RX_RES.search(corpo)
     res = (2160 if m[2] else int(m[1] or m[3])) if m else None
     f = dict(resolucao=res, fonte=_acha(FONTES, corpo), codec=_acha(CODECS, corpo), hdr=_acha(HDRS, corpo), sem_censura=bool(RX_CENSURA.search(corpo)),
@@ -107,8 +113,8 @@ def fatos_arquivo(arq, saber=None):
     f["grupo"] = arq.get("releaseGroup") or f["grupo"]
     q = ((arq.get("quality") or {}).get("quality") or {})
     if q.get("resolution"): f["resolucao"] = q["resolution"]
-    if mi.get("resolution"):
-        larg, alt = (int(x) for x in re.findall(r"\d+", mi["resolution"])[:2])
+    if m := re.match(r"(\d+)\D+(\d+)", mi.get("resolution") or ""):
+        larg, alt = int(m[1]), int(m[2])
         f["resolucao"] = 2160 if larg > 2600 or alt > 1500 else 1080 if larg > 1300 or alt > 730 else 720 if larg > 900 or alt > 580 else 480
     vc = (mi.get("videoCodec") or "").lower()
     f["codec"] = "hevc" if "265" in vc or "hevc" in vc else "av1" if "av1" in vc else "h264" if "264" in vc or "avc" in vc else f["codec"]
@@ -133,6 +139,8 @@ RX_NUM = [re.compile(r"\b[ST](\d{1,2})[ ._-]?E(\d{1,4})(?:[ ._-]?(?:-|~|E)[ ._-]
           re.compile(r"\b(\d{1,2})x(\d{2,3})()\b", _I)]
 RX_TEMP = [re.compile(r"\b(\d{1,2})\s?[ªa°º]\s*temporada\b", _I), re.compile(r"\btemporada\s*(\d{1,2})\b", _I), re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)\s+season\b", _I),
            re.compile(r"\bseason\s*(\d{1,2})\b", _I), re.compile(r"\bS(\d{1,2})\b(?!E\d)", _I)]
+RX_VARIAS = re.compile(r"\bS\d{1,2}\s?(?:[-~+&]|a|e|to)\s?S\d{1,2}\b(?!E)|\b\d{1,2}(?:\s?[ªa°º]\s*(?:a|à|e|até|-|&)|\s*(?:a|à|e|até))\s*\d{1,2}\s?[ªa°º]\s*temporadas?\b"
+                       r"|\b(?:temporadas|seasons)\s*\d{1,2}\s*(?:a|à|e|até|to|and|-|~|&)\s*\d{1,2}\b", _I)  # pacote com mais de uma temporada
 RX_ABS = re.compile(r"(?:\s-\s|\bE(?:p(?:is[oó]dio)?)?[ .]?)(\d{1,4})(?:v\d)?(?=\s*(?:[\[(]|$|END\b))", _I)
 
 

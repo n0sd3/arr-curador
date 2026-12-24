@@ -121,18 +121,17 @@ class Tarefas:
             a = self.m.arrs[r["app"]]
             try:
                 if await self._resolvido(a, r): self.db.x("update reenvios set estado='resolvido' where id=?", r["id"]); continue
-                d = json.loads(r["dados"])
-                if r["motivo"] == "espera":
-                    itens = [{**i, "id": f"i{n}"} for n, i in enumerate(d["itens"])]
-                    decs = await self.m.processar(r["app"], "reavaliacao", itens)
-                    venc = next((c for x in decs for c in x["candidatos"] if c["estado"] == "aceito"), None)
-                    if not venc:
-                        fim = not any(c["estado"] == "esperando" for x in decs for c in x["candidatos"])
-                        self.db.x("update reenvios set proxima=?, estado=? where id=?", time.time() + 600, "resolvido" if fim else "aberto", r["id"]); continue
-                    i = next(i for i in itens if i["titulo"] == venc["titulo"])
-                    rel = {"title": i["saida"], "downloadUrl": i["link"], "protocol": i["protocolo"], "publishDate": i["pub"], "size": i["tamanho"], "seeders": i["seeders"]}
-                    self.db.x("update reenvios set motivo='vigia', dados=? where id=?", json.dumps({**d, "release": rel}, ensure_ascii=False), r["id"])
-                else: rel = d["release"]
+                if r["ts"] < time.time() - 7 * 86400: self.db.x("update reenvios set estado='desistiu' where id=?", r["id"]); continue
+                # reavalia com preferências, modo e arquivo de agora: a decisão guardada pode ter envelhecido
+                itens = [{**i, "id": f"i{n}"} for n, i in enumerate(json.loads(r["dados"])["itens"])]
+                a.esquecer()
+                decs = await self.m.processar(r["app"], "reavaliacao", itens)
+                venc = next((c for x in decs for c in x["candidatos"] if c["estado"] == "aceito"), None)
+                if not venc:
+                    fim = all(i.get("ident") for i in itens) and not any(c["estado"] == "esperando" for x in decs for c in x["candidatos"])
+                    self.db.x("update reenvios set proxima=?, estado=?, retorno=? where id=?", time.time() + 600, "cancelado" if fim else "aberto", "não vale mais" if fim else "aguardando a IA", r["id"]); continue
+                i = next(i for i in itens if i["titulo"] == venc["titulo"])
+                rel = {"title": i["saida"], "downloadUrl": i["link"], "protocol": i.get("protocolo") or "torrent", "publishDate": i["pub"], "size": i["tamanho"], "seeders": i["seeders"]}
                 ret = await self.empurrar(a, rel)
             except Exception as e: ret = f"erro: {str(e)[:200]}"  # noqa: BLE001
             n = r["tentativas"] + 1
@@ -145,18 +144,18 @@ class Tarefas:
         idx = next((i for i in await a.get("indexer") if any("/torznab/" in str(f.get("value")) for f in i["fields"] if f["name"] == "baseUrl")), None)
         if idx: corpo["indexerId"] = idx["id"]
         r = (await a.push(corpo) or [{}])[0]
-        if r.get("rejections"): return "recusado pelo *arr: " + "; ".join(r["rejections"])[:300]
+        if r.get("rejections"): return f"recusado pelo {a.app.capitalize()}: " + "; ".join(r["rejections"])[:300]
         return "enviado"
 
     async def aprovar(self, id):
         r = self.db.um("select * from aprovacoes where id=?", id)
         if not r or r["estado"] != "pendente": return None
-        self.db.x("update aprovacoes set estado='aprovado' where id=?", id)
+        self.db.x("update aprovacoes set estado='aprovado', ts=? where id=?", time.time(), id)
         self.db.x("update aprovacoes set estado='substituido' where app=? and alvo=? and estado='pendente'", r["app"], r["alvo"])
         d = json.loads(r["dados"])
         try: ret = await self.empurrar(self.m.arrs[r["app"]], d)
         except Exception as e: ret = f"erro: {str(e)[:200]}"  # noqa: BLE001
         self.db.x("update aprovacoes set retorno=? where id=?", ret, id)
         if ret == "enviado" or ret.startswith("erro"):
-            self.db.x("insert into reenvios(ts,app,alvo,nome,dados,motivo,proxima,estado) values(?,?,?,?,?,'vigia',?,'aberto')", time.time(), r["app"], r["alvo"], r["nome"], json.dumps({"release": d}, ensure_ascii=False), time.time() + 1200)
+            self.db.x("insert into reenvios(ts,app,alvo,nome,dados,motivo,proxima,estado) values(?,?,?,?,?,'vigia',?,'aberto')", time.time(), r["app"], r["alvo"], r["nome"], json.dumps({"itens": [d["item"]], "troca": True}, ensure_ascii=False), time.time() + 1200)
         return ret

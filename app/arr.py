@@ -48,13 +48,23 @@ class Arr:
     def esquecer(self): self._mem.clear()
 
     async def obras(self):
-        return await self._cache("obras", 300, lambda: self.get("movie" if self.filme else "series"))
+        return await self._cache("obras", 60, lambda: self.get("movie" if self.filme else "series"))
 
     async def obra(self, id):
-        return next((o for o in await self.obras() if o["id"] == id), None)
+        o = next((o for o in await self.obras() if o["id"] == id), None)
+        if not o and self._mem["obras"][0] - time.time() < 57:  # recém-adicionada: a lista guardada ainda não a tem
+            self._mem.pop("obras")
+            o = next((o for o in await self.obras() if o["id"] == id), None)
+        return o
+
+    async def fila(self):
+        return await self._cache("fila", 20, lambda: self.get("queue", pageSize=1000))
+
+    async def formatos(self):
+        return await self._cache("cfs", 60, lambda: self.get("customformat"))
 
     async def perfis(self):
-        return await self._cache("perfis", 300, lambda: self.get("qualityprofile"))
+        return await self._cache("perfis", 60, lambda: self.get("qualityprofile"))
 
     async def episodios(self, serie):
         return await self._cache(("ep", serie), 30, lambda: self.get("episode", seriesId=serie))

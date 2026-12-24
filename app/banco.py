@@ -48,4 +48,5 @@ class Banco:
 
     def faxina(self, dias=90):
         self.x("delete from cache where expira<?", time.time())
-        self.x("delete from decisoes where ts<?", time.time() - dias * 86400)
+        for t in ("decisoes", "aprovacoes", "chat"): self.x(f"delete from {t} where ts<?", time.time() - dias * 86400)
+        self.x("delete from reenvios where estado<>'aberto' and ts<?", time.time() - dias * 86400)

@@ -8,19 +8,11 @@ import httpx
 
 from app.arr import PERFIL
 from app.motor import marcar
-from scripts.base_teste import arrs
+from scripts.base_teste import arrs, cmd
 from testes.cenarios import C, itens
 
 SAIDA = sys.argv[1] if len(sys.argv) > 1 else "docs/resultados.json"
 TRAD = "Tradicional (cópia da produção)"
-
-
-async def cmd(a, nome, **k):
-    c = await a.req("POST", "command", {"name": nome, **k})
-    for _ in range(90):
-        await asyncio.sleep(1)
-        c = await a.get(f"command/{c['id']}")
-        if c["status"] in ("completed", "failed"): return c
 
 
 async def preparar_previo(a, o, c, ep):

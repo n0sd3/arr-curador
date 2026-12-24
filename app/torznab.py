@@ -80,7 +80,7 @@ class Gateway:
             if isinstance(r, ErroIndexador): erros.append(str(r)); log.warning("%s", r); continue
             if isinstance(r, BaseException): raise r
             for el in fromstring(r).iter("item"):
-                if x := self._item(el, self.idx[nome]["nome"]): itens.append({**x, "id": f"i{len(itens)}"})
+                if x := self._item(el, self.idx[nome]["nome"]): itens.append({**x, "id": f"i{len(itens)}", "sem_anime": bool(self.idx[nome].get("sem_anime"))})
         if nomes and len(erros) == len(nomes): raise ErroIndexador("; ".join(erros))
         return itens
 
@@ -106,6 +106,7 @@ def montar(itens):
     canal = ET.SubElement(rss, "channel")
     ET.SubElement(canal, "title").text = "Curador"
     for i in itens:
+        if i.get("omitir"): continue
         i["el"].find("title").text = i["saida"]
         canal.append(i["el"])
     return ET.tostring(rss, encoding="utf-8", xml_declaration=True)

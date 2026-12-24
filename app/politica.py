@@ -1,6 +1,8 @@
 """Preferência em texto -> política validada. Restrições obrigatórias ficam separadas dos pesos subjetivos."""
 import math
 
+from . import leitor
+
 CAMPOS = ["audio_pt", "legenda_pt", "audio_ou_legenda_pt", "resolucao_minima", "resolucao_maxima", "tamanho_maximo_gb", "seeders_minimo",
           "proibir_termo", "exigir_termo", "proibir_indexador", "proibir_codec", "proibir_fonte"]
 PESOS = {"audio_pt": 8, "dual_audio": 3, "legenda_pt": 5, "r2160": 4, "r1440": 4, "r1080": 6, "r720": 3, "hevc": 4, "av1": 4, "h264": 3,
@@ -31,6 +33,9 @@ Exemplo: "inglês só com minha aprovação" -> {"campo":"audio_ou_legenda_pt","
 Com blocos [GERAL] e [ESPECÍFICO], comece pelo específico: tudo que ele contradiz no geral deixa de valer. Se ele diz que algo tanto faz ou não importa, o peso disso é 0 (ex.: "tanto faz o idioma" -> audio_pt 0, dual_audio 0, legenda_pt 0) e regras gerais sobre isso somem.""" % ", ".join(f"{k} {v}" for k, v in PESOS.items())
 
 
+def _junto(s): return leitor.normal(s).replace(" ", "")
+
+
 def _norm(s): return " ".join((s or "").lower().split()).strip(" .\"'")
 
 
@@ -42,7 +47,10 @@ def validar(p, texto):
         if ok and r["campo"] in ("resolucao_minima", "resolucao_maxima", "tamanho_maximo_gb", "seeders_minimo"):
             try: r["valor"] = str(float(str(r["valor"]).lower().replace("4k", "2160").replace("gb", "").replace("p", "").replace(",", ".").strip()))
             except ValueError: ok = False
-        if ok and r["campo"].startswith(("proibir", "exigir")) and len(_norm(r["valor"])) < 2: ok = False
+        if ok and r["campo"] in ("proibir_codec", "proibir_fonte"):  # "x265" -> hevc; o que não existe nos fatos nunca dispararia
+            r["valor"] = leitor._acha(leitor.CODECS if r["campo"] == "proibir_codec" else leitor.FONTES, _norm(r["valor"]))
+            ok = bool(r["valor"])
+        if ok and r["campo"].startswith(("proibir", "exigir")) and len(_junto(r["valor"])) < 2: ok = False
         (boas if ok else fora).append(r)
     if not any(r["campo"] == "proibir_fonte" and _norm(r["valor"]) == "cam" for r in boas): boas.append(PADRAO["obrigatorias"][0])
     pesos = {k: min(10, max(0, int(p.get("pesos", {}).get(k, v)))) for k, v in PESOS.items()}
@@ -68,12 +76,15 @@ def violacoes(pol, f, titulo, unidades=1):
         elif c == "audio_ou_legenda_pt" and f["audio_pt"] not in s and f["legenda_pt"] not in s: m = "sem português confirmado (áudio ou legenda)"
         elif c == "resolucao_minima" and (f["resolucao"] or 0) < float(v):
             m = f"resolução {f['resolucao']}p abaixo do mínimo" if f["resolucao"] else "resolução não informada; há um mínimo obrigatório"
+        elif c == "resolucao_maxima" and not f["resolucao"]: saida.append(("perguntar", "resolução não informada; há um máximo obrigatório"))
+        elif c == "tamanho_maximo_gb" and not f["tamanho"]: saida.append(("perguntar", "tamanho não informado; há um limite obrigatório"))
+        elif c == "proibir_codec" and not f["codec"]: saida.append(("perguntar", f"codec não informado; {v} é proibido"))
         elif c == "resolucao_maxima" and (f["resolucao"] or 0) > float(v): m = f"resolução {f['resolucao']}p acima do máximo"
         elif c == "tamanho_maximo_gb" and f["tamanho"] / max(1, unidades) > float(v) * 1e9: m = f"{f['tamanho'] / max(1, unidades) / 1e9:.1f} GB passa do limite de {float(v):g} GB"
         elif c == "seeders_minimo" and f["seeders"] is not None and f["seeders"] < float(v): m = f"só {f['seeders']} seeders"
-        elif c == "proibir_termo" and _norm(v) in _norm(titulo): m = f"contém termo proibido: {v}"
-        elif c == "exigir_termo" and _norm(v) not in _norm(titulo): m = f"falta o termo obrigatório: {v}"
-        elif c == "proibir_indexador" and _norm(v).replace("-", "") in _norm(f["indexador"]).replace("-", "") and f["indexador"]: m = f"indexador proibido: {f['indexador']}"
+        elif c == "proibir_termo" and f" {leitor.normal(v)} " in f" {leitor.normal(titulo)} ": m = f"contém termo proibido: {v}"
+        elif c == "exigir_termo" and f" {leitor.normal(v)} " not in f" {leitor.normal(titulo)} ": m = f"falta o termo obrigatório: {v}"
+        elif c == "proibir_indexador" and _junto(v) in _junto(f["indexador"]): m = f"indexador proibido: {f['indexador']}"
         elif c == "proibir_codec" and f["codec"] == _norm(v): m = f"codec proibido: {v}"
         elif c == "proibir_fonte" and f["fonte"] == _norm(v): m = f"fonte proibida: {v}"
         if m: saida.append((r["acao"], m))
