@@ -5,3 +5,5 @@ teste/dados/
 *.db
 __pycache__/
 .pytest_cache/
+.env.real
+config/curador.toml

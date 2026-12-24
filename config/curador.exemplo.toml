@@ -1,0 +1,37 @@
+# Copie para config/curador.toml. "env:NOME" lê o valor de .env.real.
+[acesso]
+senha = "env:CURADOR_SENHA"
+chave_torznab = "env:CURADOR_CHAVE_TORZNAB"
+
+# Provedores em cascata: o primeiro que responder vale.
+[[llm]]
+url = "http://host.docker.internal:11434/v1"   # Ollama; também aceita llama-server e APIs compatíveis com OpenAI
+modelo = "nome-do-modelo"
+raciocinio = "none"
+# chave = "env:MINHA_CHAVE"                    # só para API paga; os títulos dos releases saem do servidor
+
+[sonarr]
+url = "http://host.docker.internal:8989"
+chave = "env:SONARR_CHAVE"
+
+[radarr]
+url = "http://host.docker.internal:7878"
+chave = "env:RADARR_CHAVE"
+
+# Um bloco por indexador. No Prowlarr, a URL é http://host:9696/<id do indexador>/api
+[[indexador]]
+nome = "nekoBT"
+url = "http://host.docker.internal:9696/1/api"
+chave = "env:PROWLARR_CHAVE"
+
+[[indexador]]
+nome = "BJ-Share"
+url = "http://host.docker.internal:9696/2/api"
+chave = "env:PROWLARR_CHAVE"
+sem_anime = true      # nunca consultado para anime
+
+[[indexador]]
+nome = "Nyaa"
+url = "http://host.docker.internal:9696/3/api"
+chave = "env:PROWLARR_CHAVE"
+so_manual = true      # só na busca interativa

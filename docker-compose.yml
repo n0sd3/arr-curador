@@ -1,0 +1,13 @@
+# Uso real. Só sobe o Curador; ele não muda nada no Sonarr/Radarr até você apertar os botões em Ajustes.
+name: curador
+services:
+  curador:
+    build: .
+    image: curador:dev
+    env_file: .env.real
+    environment: {CURADOR_CONFIG: /config/curador.toml, TZ: America/Sao_Paulo}
+    volumes: ["./config/curador.toml:/config/curador.toml:ro", "./dados:/dados"]
+    ports: ["8700:8700"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    mem_limit: 512m
+    restart: unless-stopped
