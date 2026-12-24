@@ -8,7 +8,7 @@ from scripts.base_teste import adicionar, arrs, base, indexador
 
 SERIES = [(410378, "anime"), (440193, "anime"), (134181, "anime"), (343363, "anime"), (431162, "anime"), (463051, "anime"), (419502, "anime"), (473913, "anime"),
           (397424, "standard"), (401003, "standard"), (437722, "standard")]
-FILMES = [1339713, 687163, 2454, 453395, 1311031, 792293, 293660, 372058]
+FILMES = [1339713, 687163, 2454, 453395, 1311031, 792293, 293660, 372058, 672, 661595, 1487, 10588, 19995, 262543]
 
 
 async def copiar_perfil(a):

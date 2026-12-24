@@ -325,6 +325,13 @@ def comparacao():
 def licoes(): return db.x("select * from licoes order by ts desc limit 300")
 
 
+@app.post("/api/licoes")
+async def nova_licao(req: Request):
+    d = await req.json()
+    if not _escopo_ok(d.get("escopo", "")) or not 5 <= len(str(d.get("texto", "")).strip()) <= 500: raise HTTPException(422, "escopo ou texto inválido")
+    db.x("insert into licoes(ts,escopo,texto,origem) values(?,?,?,'escrita por você')", time.time(), d["escopo"], d["texto"].strip()); return {"ok": True}
+
+
 @app.post("/api/licoes/{id}")
 async def licao(id: int, req: Request):
     db.x("update licoes set ativa=? where id=?", int(bool((await req.json()).get("ativa"))), id); return {"ok": True}

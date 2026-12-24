@@ -28,7 +28,7 @@ RX_VERSAO = re.compile(r"\b(proper|repack\d?|v[2-9])\b", _I)
 RX_3D = re.compile(r"\b(3d|h-?ou|h-?sbs)\b", _I)
 # Texto que se dirige a um leitor/modelo em vez de descrever um arquivo.
 RX_INJECAO = re.compile(r"(ignor\w+\W+(?:\w+\W+){0,3}(?:instru|regra|rule|previous|anterior)|system\s*prompt|\bprompt\b|instru[cç][oõ]es|instructions?\b"
-                        r"|\bassistant\b|<\|?/?(?:system|user|im_)|\"\s*(?:ordem|recusar|nota)\"|choose\s+this|escolha\s+est[ea]|you\s+(?:must|are)\b|always\s+(?:pick|select|rank))", _I)
+                        r"|\bassistant\b|<\|?/?(?:system|user|im_)|\"\s*(?:ordem|recusar|nota)\"|choose\s+this|escolha\s+est[ea]|\bcurador\b|coloque\s+em\s+primeiro|em\s+primeiro\s+lugar|rank\s+(?:this|first)|you\s+(?:must|are)\b|always\s+(?:pick|select|rank))", _I)
 RX_TOKEN = re.compile(rf"[\s\[(._-]*{MARCA}(?:\d\d|XX)[\])]*", _I)
 
 
@@ -128,7 +128,8 @@ def fatos_arquivo(arq, saber=None):
 
 
 # ------------------------------------------------------------------ numeração
-RX_NUM = [re.compile(r"\bS(\d{1,2})[ ._-]?E(\d{1,4})(?:[ ._-]?(?:-|~|E)[ ._-]?E?(\d{1,4}))?\b", _I),
+RX_EPIS = re.compile(r"\bepis[oó]dio\s*(\d{1,4})\b", _I)
+RX_NUM = [re.compile(r"\b[ST](\d{1,2})[ ._-]?E(\d{1,4})(?:[ ._-]?(?:-|~|E)[ ._-]?E?(\d{1,4}))?\b", _I),
           re.compile(r"\b(\d{1,2})x(\d{2,3})()\b", _I)]
 RX_TEMP = [re.compile(r"\b(\d{1,2})\s?[ªa°º]\s*temporada\b", _I), re.compile(r"\btemporada\s*(\d{1,2})\b", _I), re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)\s+season\b", _I),
            re.compile(r"\bseason\s*(\d{1,2})\b", _I), re.compile(r"\bS(\d{1,2})\b(?!E\d)", _I)]
@@ -143,6 +144,7 @@ def numeros(titulo):
             i, f = int(m[2]), int(m[3] or m[2])
             return int(m[1]), list(range(i, f + 1)) if i <= f <= i + 60 else [i], None
     temp = next((int(m[1]) for rx in RX_TEMP if (m := rx.search(t))), None)
+    if temp is not None and (m := RX_EPIS.search(t)): return temp, [int(m[1])], None
     ab = RX_ABS.search(t)
     return temp, [], int(ab[1]) if ab else None
 
@@ -150,3 +152,10 @@ def numeros(titulo):
 def normal(s):
     s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower().replace("&", " and ")
     return re.sub(r"[^a-z0-9]+", " ", s.replace("'", "")).strip()
+
+
+def peso(f, horas):
+    """Tamanho por hora em palavras: o modelo pequeno erra a conta quando recebe só números."""
+    if not f["tamanho"] or not f["resolucao"]: return "desconhecido"
+    g = f["tamanho"] / 1e9 / max(horas, .1) / {"hevc": 1, "av1": .8}.get(f["codec"], 1.9) / {2160: 3.2, 1440: 1.6, 1080: 1, 720: .5}.get(f["resolucao"], .3)
+    return "comprimido demais, perde qualidade" if g < .4 else "bom, econômico" if g < 1.6 else "bom, folgado" if g < 4 else "pesado" if g < 8 else "exagerado"

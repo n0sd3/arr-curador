@@ -57,6 +57,9 @@ async def main():
             q = {"episodeId": ep["id"]}
         else: q = {"seriesId": o["id"], "seasonNumber": c["s"]}
         if c.get("previo"): await preparar_previo(a, o, c, ep)
+        escopo = f"obra:{c['app']}:{c['obra']}"
+        if c.get("pref"): (await cur.post("preferencias", json={"escopo": escopo, "nome": o["title"], "texto": c["pref"]})).raise_for_status()
+        if c.get("licao"): (await cur.post("licoes", json={"escopo": escopo, "texto": c["licao"]})).raise_for_status()
         res = {}
         ids = {i["id"] for i in c["itens"]} | ({c["previo"]["id"]} if c.get("repete") else set())
         for braco, perfil in (("tradicional", TRAD), ("ia", PERFIL)):
@@ -87,7 +90,7 @@ async def main():
         feito[c["id"]] = {"grupo": c.get("grupo", "avaliacao"), "porque": c["porque"], "melhor": c["melhor"], "fontes": fontes, "resumo": resumo, "perguntou": perg, "candidatos": cands, **res}
         json.dump(feito, open(SAIDA, "w"), ensure_ascii=False, indent=1)
         print(f"{c['id']:24} trad={res['tradicional']['resultado']:10}({res['tradicional']['escolha']}) ia={res['ia']['resultado']:10}({res['ia']['escolha']}) regras={res['regras']['resultado']}  {res['ia']['segundos']}s {res['ia']['chamadas_ia']}ch {fontes} | {resumo[:110]}", flush=True)
-    for g in ("ajuste", "avaliacao"):
+    for g in ("ajuste", "avaliacao", "avaliacao2"):
         f = [x for x in feito.values() if x["grupo"] == g]
         print(g, len(f), {b: {k: sum(x[b]["resultado"] == k for x in f) for k in ("certo", "aceitavel", "perguntou", "nada", "errado")} for b in ("tradicional", "ia", "regras")})
 

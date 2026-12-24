@@ -1,0 +1,74 @@
+{
+ "wf-parenteses": {
+  "grupo": "ajuste",
+  "porque": "único com PT-BR; o Sonarr não associa este título",
+  "melhor": [
+   "wf"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [
+   "wf-erai",
+   "wf-varyg"
+  ],
+  "candidatos": {
+   "wf": {
+    "estado": "aceito",
+    "nota": 43.8,
+    "base": 43.8,
+    "motivo": "nota 44 pelas regras da política"
+   },
+   "wf-erai": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 32.5,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   },
+   "wf-varyg": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 32.5,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 14.2,
+   "chamadas_ia": 0,
+   "recusas": {
+    "wf-erai": [
+     "Custom Formats C - Grupo intl (PT provavel), Resolucao 1080p, Sem PT confirmado, WEB-DL h264 (stream copy) have score -4790 below Series profile minimum 200"
+    ],
+    "wf-varyg": [
+     "Custom Formats C - Grupo intl (PT provavel), Resolucao 1080p, Sem PT confirmado, WEB-DL h264 (stream copy) have score -4790 below Series profile minimum 200"
+    ],
+    "wf": [
+     "Unknown Series"
+    ]
+   },
+   "vistos": 3,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": "wf",
+   "segundos": 15.9,
+   "chamadas_ia": 0,
+   "recusas": {
+    "wf-erai": [
+     "Custom Formats C - Grupo intl (PT provavel), Curador: recusado, Resolucao 1080p, Sem PT confirmado, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1"
+    ],
+    "wf-varyg": [
+     "Custom Formats C - Grupo intl (PT provavel), Curador: recusado, Resolucao 1080p, Sem PT confirmado, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 3,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "wf",
+   "resultado": "certo"
+  }
+ }
+}
