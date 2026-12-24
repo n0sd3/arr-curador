@@ -471,7 +471,8 @@ class Motor:
         rel = lambda i, nota: {"title": marcar(emitido(i), nota), "downloadUrl": i.get("link"), "protocol": i.get("protocolo", "torrent"),
                                "publishDate": i.get("pub"), "size": i.get("tamanho"), "seeders": i.get("seeders"), "original": leitor.limpar(i["titulo"]), "decisao": did, "item": bruto(i)}
         bruto = lambda i: {k: i.get(k) for k in ("titulo", "link", "tamanho", "seeders", "indexador", "idade_h", "pub", "protocolo", "sem_anime")}
-        if not aceitos:
+        if aceitos: self.db.x("update aprovacoes set estado='superado' where app=? and alvo=? and estado='pendente'", a.app, alvo)
+        else:
             perg = sorted((i for i in lista if i["estado"] == "perguntar"), key=lambda i: -i["base"])[:3]
             for i in perg:
                 self.db.x("insert or ignore into aprovacoes(ts,app,alvo,nome,titulo,motivo,dados,estado) values(?,?,?,?,?,?,?,'pendente')",

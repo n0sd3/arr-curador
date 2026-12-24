@@ -153,7 +153,11 @@ class Tarefas:
         self.db.x("update aprovacoes set estado='aprovado', ts=? where id=?", time.time(), id)
         self.db.x("update aprovacoes set estado='substituido' where app=? and alvo=? and estado='pendente'", r["app"], r["alvo"])
         d = json.loads(r["dados"])
-        try: ret = await self.empurrar(self.m.arrs[r["app"]], d)
+        try:
+            a = self.m.arrs[r["app"]]; a.esquecer()
+            decs = await self.m.processar(r["app"], "reavaliacao", [{**d["item"], "id": "i0"}])  # o pedido pode ter dias: confere com o arquivo e as regras de agora
+            c = next((c for x in decs for c in x["candidatos"]), None)
+            ret = await self.empurrar(a, d) if c and c["estado"] == "aceito" else "não enviado: " + (c["motivo"] if c else "a obra não está mais com o Curador")
         except Exception as e: ret = f"erro: {str(e)[:200]}"  # noqa: BLE001
         self.db.x("update aprovacoes set retorno=? where id=?", ret, id)
         if ret == "enviado" or ret.startswith("erro"):

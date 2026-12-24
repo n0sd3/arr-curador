@@ -343,3 +343,21 @@ def test_provedor_travado_passa_ao_seguinte():
         with pytest.raises(IAIndisponivel): await l.json("s", "u", {}, prazo=1.2)
         assert l.pausa_ate == 0 and not l.vaga.locked()  # prazo curto não desliga a IA, e a vaga é devolvida
     asyncio.run(dois())
+
+
+def test_aprovacao_antiga_nao_piora_o_arquivo_que_ja_chegou():
+    m, a = montar_motor(IA(ordem)); pref(m, "global", ("audio_ou_legenda_pt", "sim", "perguntar"))
+    rodar(m, [EN]); a.arq = arquivo("por/eng", "por", DUB); a.esquecer()
+    r = asyncio.run(Tarefas(m).aprovar(1)); assert "perderia português" in r and a.pushes == []
+
+
+def test_pergunta_some_quando_aparece_release_que_cumpre():
+    m, _ = montar_motor(IA(ordem)); pref(m, "global", ("audio_ou_legenda_pt", "sim", "perguntar"))
+    rodar(m, [EN]); rodar(m, [EN, DUB]); assert m.db.um("select estado from aprovacoes")["estado"] == "superado"
+
+
+def test_caps_junta_so_o_que_todos_aceitam():
+    caps = lambda sup, eng: f'<caps><searching><tv-search available="yes" supportedParams="{sup}"{eng}/></searching></caps>'
+    g = gateway(lambda r: httpx.Response(200, text=caps("q,season", ' searchEngine="raw"') if r.url.host == "a" else caps("q,season,ep,tvdbid", "")))
+    x = asyncio.run(g.caps("sonarr", "todos")).decode(); assert 'supportedParams="q,season"' in x and "raw" not in x
+    assert "tvdbid" in asyncio.run(g.caps("sonarr", "b")).decode()

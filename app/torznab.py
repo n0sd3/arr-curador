@@ -62,6 +62,7 @@ class Gateway:
             if b is None: continue
             com = [set((n.get("supportedParams") or "q").split(",")) for n in nos if n is not None and n.get("available") == "yes"]
             b.set("available", "yes" if com else "no")
+            if any(n is not None and n.get("searchEngine") != "raw" for n in nos): b.attrib.pop("searchEngine", None)
             b.set("supportedParams", ",".join(sorted(set.intersection(*com))) if com else "q")
         cats, vistos = base.find("categories"), set()
         if cats is not None:

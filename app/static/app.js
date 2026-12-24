@@ -25,7 +25,7 @@ const quando = s => new Date(s * 1000).toLocaleString("pt-BR", { day: "2-digit",
 const gb = b => b ? (b / 1e9).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " GB" : "–";
 const CERT = { sim: ["sim", "sim"], provavel: ["provável", "talvez"], nao: ["não", "nao"], "?": ["não informado", "f"] };
 const cert = v => el("span", { class: CERT[v]?.[1] }, CERT[v]?.[0] ?? "–");
-const ORIG = { rss: "novo release (RSS)", busca: "busca automática", interativa: "busca interativa", simulacao: "teste seu", reavaliacao: "reavaliação" };
+const ORIG = { rss: "novo release (RSS)", busca: "busca automática", interativa: "busca interativa", incerta: "busca (origem não identificada)", simulacao: "teste seu", reavaliacao: "reavaliação" };
 const FONTE = { ia: "decidido pela IA", cache: "IA (cache)", direta: "decisão direta", regras: "só restrições", "reserva-regras": "reserva: regras", "reserva-tradicional": "reserva: tradicional", espera: "esperando a IA" };
 const CAMPO = { audio_pt: "Áudio em português", legenda_pt: "Legenda em português", audio_ou_legenda_pt: "Algum português (áudio ou legenda)", resolucao_minima: "Resolução mínima", resolucao_maxima: "Resolução máxima", tamanho_maximo_gb: "Tamanho máximo (GB)", seeders_minimo: "Mínimo de seeders", proibir_termo: "Proibir termo", exigir_termo: "Exigir termo", proibir_indexador: "Proibir indexador", proibir_codec: "Proibir codec", proibir_fonte: "Proibir fonte" };
 const PESO = { audio_pt: "Áudio PT", dual_audio: "Dual áudio", legenda_pt: "Legenda PT", r2160: "4K", r1440: "1440p", r1080: "1080p", r720: "720p", hevc: "HEVC", av1: "AV1", h264: "H.264", remux: "Remux", bluray: "BluRay", webdl: "WEB-DL", webrip: "WEBRip", hdr: "HDR", sem_censura: "Sem censura", arquivo_menor: "Arquivo menor", seeders: "Mais seeders" };
@@ -118,7 +118,7 @@ const telas = {
 
   async aprovacoes() {
     const r = await api("aprovacoes");
-    const EST = { aprovado: "aprovado", negado: "negado", substituido: "outro foi aprovado" };
+    const EST = { aprovado: "aprovado", negado: "negado", substituido: "outro foi aprovado", superado: "apareceu um que cumpre suas regras" };
     return [el("h1", {}, "Aprovações"), el("p", { class: "f" }, "Releases que quebram uma restrição que você pediu para decidir caso a caso. Aprovar envia ao Sonarr ou Radarr."),
       r.length ? el("div", { class: "lista" }, r.map(a => el("div", {}, el("div", { class: "topo" }, el("strong", {}, a.nome), el("span", { class: "f p" }, quando(a.ts))), el("div", { class: "tit" }, a.titulo),
         el("p", { class: "p" }, el("span", { class: "talvez" }, a.motivo), ` · ${a.fatos.resolucao || "?"}p · ${gb(a.fatos.tamanho)} · ${a.fatos.seeders ?? "?"} seeders · ${a.fatos.indexador}`),
