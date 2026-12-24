@@ -6,9 +6,9 @@ Os dois lados rodaram no Sonarr e no Radarr de teste de verdade, com os mesmos r
 
 | Grupo | Casos | Tradicional: certo / aceitável / nada / errado | Curador com IA | Curador sem a IA no fim (só regras) |
 |---|---|---|---|---|
-| Inéditos (escritos antes de ajustar o motor, nunca vistos) | 15 | 8 / 1 / 2 / **4** | **15** / 0 / 0 / 0 | 9 / 1 / 0 / **5** |
+| Inéditos (escritos antes das correções; resultado da primeira vez que rodaram, na rodada 2) | 15 | 8 / 1 / 2 / **4** | **15** / 0 / 0 / 0 | 9 / 1 / 0 / **5** |
 | Rodada 1, antes de qualquer ajuste | 26 | 20 / 4 / 2 / 0 | 23 / 1 / 1 / **1** | 25 / 0 / 1 / 0 |
-| Mesmos 26, depois das correções | 26 | 20 / 4 / 2 / 0 | 24 / 2 / 0 / 0 | 26 / 0 / 0 / 0 |
+| Mesmos 26, depois das correções | 26 | 20 / 4 / 2 / 0 | 25 / 1 / 0 / 0 | 26 / 0 / 0 / 0 |
 | Casos difíceis usados para desenhar o motor | 6 | 0 / 0 / 5 / 1 | 5, e 1 virou pergunta | 5, e 1 virou pergunta |
 
 - **certo**: o que a preferência pede. **aceitável**: defensável, não ideal. **nada**: havia opção boa e nada foi escolhido. **errado**: escolheu contra a preferência.
@@ -18,17 +18,19 @@ Os dois lados rodaram no Sonarr e no Radarr de teste de verdade, com os mesmos r
 
 - **Onde o Curador ganha com folga:** nomes que o Sonarr não reconhece (nomes brasileiros, "II S01", "T02E04", título sem ano), instrução escondida no nome e pedidos em texto.
 - **Onde a IA em si faz diferença:** pedidos que nenhum peso expressa. "Quero a versão estendida", "evite o grupo RK", "prefiro a versão do diretor" e uma lição sua somam 4 dos 15 casos inéditos; tradicional e regras erraram os 4. No motor antigo, cada um exigiria um Custom Format novo.
-- **Onde a IA não ajuda:** no pedido comum (dublado, HEVC, 1080p), as regras derivadas do seu texto acertam igual ou melhor. Nos 26 casos, a IA ficou abaixo do gabarito em 2 e nunca acima.
+- **Onde a IA não ajuda:** no pedido comum (dublado, HEVC, 1080p), as regras derivadas do seu texto acertam igual ou melhor. Nos 26 casos, a IA final ficou abaixo do gabarito em 1 e nunca acima.
 - **Onde o tradicional já era bom:** 20 de 26. O seu perfil atual é bem ajustado.
 
 ## Erros da IA
 
 | Caso | O que ela fez |
 |---|---|
-| `dual-em-ingles` (todas as rodadas em que foi medido após o ajuste) | Disse que um DUAL japonês + inglês "inclui português", contra o fato informado de que não inclui. Escolheu o segundo melhor. |
+| `dual-em-ingles` (rodadas 2 e 3) | Disse que um DUAL japonês + inglês "inclui português", contra o fato informado de que não inclui. Escolheu o segundo melhor. Corrigido na rodada 4: a ficha passou a dizer se o DUAL tem português. |
 | `hevc-mesmo-idioma` (rodada 1) | Chamou de baixa qualidade um HEVC de 1,3 GB por hora, contra a referência que estava no pedido. Corrigido: o código passou a dar essa conta pronta. |
 | `dublado-morto` (rodada 1) | Pôs em primeiro um release com 0 seeders. Corrigido: o código recusa antes. |
 | `sem-censura` (rodada 1) | Escolha certa, justificativa em parte falsa. |
+| Conversa: "Prefira HEVC em tudo" | Ao reescrever a preferência geral, apagou sem avisar "não sacrifique qualidade excessivamente". Agora a tela mostra as frases que mudam ou saem antes de você aplicar. |
+| Conversa: histórico | Repetiu uma resposta errada anterior em vez de olhar a biblioteca. Corrigido: as obras citadas vão junto da mensagem. |
 | Primeiro teste, sem fatos prontos | Afirmou "áudio em português" em todos os títulos. Por isso os fatos vêm do código. |
 
 **Consequência prática:** a justificativa escrita pela IA pode conter um fato errado. Na tela de decisão, confie nas colunas de áudio, legenda e tamanho, que vêm do código. O erro tem alcance limitado: ela só ordena quem já passou nas restrições.
@@ -45,11 +47,22 @@ Um erro da rodada 1 (`nome-brasileiro`) foi do meu código de numeração, não 
 
 ## Ponta a ponta no ambiente de teste
 
-@@PONTA@@
+Doze verificações, todas passaram na última execução (`scripts/ponta.py`):
+
+- busca automática baixa e importa o legendado; repetir a busca não baixa de novo;
+- o RSS troca pelo dublado quando ele aparece; depois disso, nenhum download novo;
+- anime só em inglês não baixa, vira pergunta, e aprovado é baixado e importado;
+- escolha manual diferente da IA vira lição;
+- HTTP 429 no torrent não perde o release: a vigia reenvia e o Radarr importa (93 s no teste, com a vigia a cada 1 min; o normal é 20 min);
+- modo híbrido registra a decisão; modo tradicional recebe títulos sem marca, baixa sozinho e a IA só simula.
+
+A primeira execução achou dois defeitos, já corrigidos: o torrent falso era inválido para o Radarr, e uma recusa temporária do Radarr encerrava a vigia.
+
+Na interface, testei no navegador (tela de celular): as seis abas, a conversa com proposta aplicada, a simulação e a correção de uma decisão, sem erros no console.
 
 ## Revisão de código
 
-O Codex estava sem cota até 26/12, então a revisão foi feita por um subagente somente leitura, como prevê o `CLAUDE.md`. Ele apontou 20 itens. O mais grave foi reproduzido: um cabeçalho `Host` forjado abria a interface sem senha. Depois da correção, a mesma requisição recebe 401. Os demais foram conferidos no código e tratados; o que sobrou está em "Limites conhecidos" da [arquitetura](ARQUITETURA.md). A comparação foi repetida depois das correções e os 47 resultados não mudaram. **As correções em si não passaram por uma segunda revisão independente.**
+O Codex estava sem cota até 26/12, então a revisão foi feita por um subagente somente leitura, como prevê o `CLAUDE.md`. Ele apontou 20 itens. O mais grave foi reproduzido: um cabeçalho `Host` forjado abria a interface sem senha. Depois da correção, a mesma requisição recebe 401. Os demais foram conferidos no código e tratados; o que sobrou está em "Limites conhecidos" da [arquitetura](ARQUITETURA.md). A comparação foi repetida depois delas (rodada 3) e os 47 resultados não mudaram. Na rodada 4 medi de novo só os 23 casos que usam a IA, após a mudança na ficha; os outros 24 vêm da rodada 3. **As correções em si não passaram por uma segunda revisão independente.**
 
 ## Vieses desta medição
 

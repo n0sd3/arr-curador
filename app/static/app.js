@@ -54,7 +54,7 @@ const telas = {
         if (a.estado) fechar(a.estado);
         else fim.append(acao("Aplicar", async () => { const r = await api(`chat/${m.id}/${n}`, { aplicar: true }); fechar(r.estado); if (r.politica) f.append(el("details", { class: "proposta" }, el("summary", {}, "Como a IA interpretou"), verPolitica(r.politica))); }, "pri", "Interpretando…"),
           acao("Descartar", async () => fechar((await api(`chat/${m.id}/${n}`, { aplicar: false })).estado)));
-        f.append(el("div", { class: "proposta" }, el("b", {}, [TIPO[a.tipo], a.nome].filter(Boolean).join(": ")), el("p", {}, a.texto), fim));
+        f.append(el("div", { class: "proposta" }, el("b", {}, [TIPO[a.tipo], a.nome].filter(Boolean).join(": ")), el("p", {}, a.texto), a.sai?.length ? el("p", { class: "p talvez" }, "Muda ou sai do texto atual: " + a.sai.map(x => `“${x}”`).join(" ")) : null, fim));
       });
       lista.append(f); return f;
     };

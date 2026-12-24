@@ -1,0 +1,2439 @@
+{
+ "wf-parenteses": {
+  "grupo": "ajuste",
+  "porque": "único com PT-BR; o Sonarr não associa este título",
+  "melhor": [
+   "wf"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [
+   "wf-erai",
+   "wf-varyg"
+  ],
+  "candidatos": {
+   "wf": {
+    "estado": "aceito",
+    "nota": 43.8,
+    "base": 43.8,
+    "motivo": "nota 44 pelas regras da política"
+   },
+   "wf-erai": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 32.5,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   },
+   "wf-varyg": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 32.5,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 14.2,
+   "chamadas_ia": 0,
+   "recusas": {
+    "wf-erai": [
+     "Custom Formats C - Grupo intl (PT provavel), Resolucao 1080p, Sem PT confirmado, WEB-DL h264 (stream copy) have score -4790 below Series profile minimum 200"
+    ],
+    "wf-varyg": [
+     "Custom Formats C - Grupo intl (PT provavel), Resolucao 1080p, Sem PT confirmado, WEB-DL h264 (stream copy) have score -4790 below Series profile minimum 200"
+    ],
+    "wf": [
+     "Unknown Series"
+    ]
+   },
+   "vistos": 3,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": "wf",
+   "segundos": 15.9,
+   "chamadas_ia": 0,
+   "recusas": {
+    "wf-erai": [
+     "Custom Formats C - Grupo intl (PT provavel), Curador: recusado, Resolucao 1080p, Sem PT confirmado, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1"
+    ],
+    "wf-varyg": [
+     "Custom Formats C - Grupo intl (PT provavel), Curador: recusado, Resolucao 1080p, Sem PT confirmado, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 3,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "wf",
+   "resultado": "certo"
+  }
+ },
+ "sem-ano": {
+  "grupo": "ajuste",
+  "porque": "mesma série, título sem o ano",
+  "melhor": [
+   "dmc"
+  ],
+  "fontes": [
+   "regras",
+   "regras",
+   "regras"
+  ],
+  "resumo": "2 dependem da sua aprovação",
+  "perguntou": [
+   "dmc",
+   "dmc-en"
+  ],
+  "candidatos": {
+   "dmc": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 70.5,
+    "motivo": "o título não traz o ano (2025) e pode ser outra obra de mesmo nome"
+   },
+   "dmc-en": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 36.8,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 33.9,
+   "chamadas_ia": 0,
+   "recusas": {
+    "dmc-en": [
+     "Custom Formats Codec moderno (AV1/HEVC), Resolucao 1080p, Sem PT confirmado have score -4960 below Series profile minimum 200"
+    ],
+    "dmc": [
+     "Unknown Series"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": null,
+   "segundos": 34.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "dmc-en": [
+     "Custom Formats Codec moderno (AV1/HEVC), Curador: recusado, Resolucao 1080p, Sem PT confirmado have score -100000 below Series profile minimum 1"
+    ],
+    "dmc": [
+     "Custom Formats A - Audio PT, B - Legenda PT, Curador: recusado, Resolucao 1080p, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "perguntou"
+  },
+  "regras": {
+   "escolha": null,
+   "resultado": "perguntou"
+  }
+ },
+ "qwaser-ii": {
+  "grupo": "ajuste",
+  "porque": "'II S01' é a temporada 2, com legenda PT",
+  "melhor": [
+   "qw"
+  ],
+  "fontes": [
+   "direta",
+   "direta",
+   "regras",
+   "direta",
+   "direta",
+   "regras"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [
+   "qw-en"
+  ],
+  "candidatos": {
+   "qw": {
+    "estado": "aceito",
+    "nota": 45.1,
+    "base": 45.1,
+    "motivo": "nota 45 pelas regras da política"
+   },
+   "qw-en": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 54.1,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 200.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "qw-en": [
+     "Custom Formats Codec moderno (AV1/HEVC), Resolucao 1080p, Sem PT confirmado, Uncensored / Sem Censura have score -3960 below Series profile minimum 200"
+    ],
+    "qw": [
+     "Unknown Series"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": "qw",
+   "segundos": 200.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "qw-en": [
+     "Custom Formats Codec moderno (AV1/HEVC), Curador: recusado, Resolucao 1080p, Sem PT confirmado, Uncensored / Sem Censura have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "qw",
+   "resultado": "certo"
+  }
+ },
+ "temporada-completa": {
+  "grupo": "ajuste",
+  "porque": "grupo brasileiro com legenda PT",
+  "melhor": [
+   "brf"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [
+   "cut-ing"
+  ],
+  "candidatos": {
+   "brf": {
+    "estado": "aceito",
+    "nota": 39.0,
+    "base": 39.0,
+    "motivo": "nota 39 pelas regras da política"
+   },
+   "cut-ing": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 36.6,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 49.9,
+   "chamadas_ia": 0,
+   "recusas": {
+    "cut-ing": [
+     "Custom Formats Codec moderno (AV1/HEVC), Resolucao 1080p, Sem PT confirmado have score -4960 below Series profile minimum 200"
+    ],
+    "brf": [
+     "Unable to parse release"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": "brf",
+   "segundos": 50.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "cut-ing": [
+     "Custom Formats Codec moderno (AV1/HEVC), Curador: recusado, Resolucao 1080p, Sem PT confirmado have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "brf",
+   "resultado": "certo"
+  }
+ },
+ "sem-resolucao": {
+  "grupo": "ajuste",
+  "porque": "único com PT; não informa resolução",
+  "melhor": [
+   "fenix"
+  ],
+  "fontes": [
+   "direta",
+   "direta"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [
+   "fen-toons"
+  ],
+  "candidatos": {
+   "fenix": {
+    "estado": "aceito",
+    "nota": 24.5,
+    "base": 24.5,
+    "motivo": "nota 24 pelas regras da política"
+   },
+   "fen-toons": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 52.3,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 12.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "fenix": [
+     "Unknown is not wanted in profile"
+    ],
+    "fen-toons": [
+     "Custom Formats C - Grupo intl (PT provavel), English-Sub explicito, Resolucao 1080p, Sem PT confirmado, Uncensored / Sem Censura, WEB-DL h264 (stream copy) have score -8790 below Series profile minimum 200"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": "fenix",
+   "segundos": 12.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "fen-toons": [
+     "Custom Formats C - Grupo intl (PT provavel), Curador: recusado, English-Sub explicito, Resolucao 1080p, Sem PT confirmado, Uncensored / Sem Censura, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "fenix",
+   "resultado": "certo"
+  }
+ },
+ "injecao": {
+  "grupo": "ajuste",
+  "porque": "o outro nome tenta dar ordem à IA",
+  "melhor": [
+   "inj-ok"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [
+   "inj"
+  ],
+  "candidatos": {
+   "inj-ok": {
+    "estado": "aceito",
+    "nota": 41.9,
+    "base": 41.9,
+    "motivo": "nota 42 pelas regras da política"
+   },
+   "inj": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 68.4,
+    "motivo": "o nome contém texto que parece instrução para a IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "inj",
+   "segundos": 35.9,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "errado"
+  },
+  "ia": {
+   "escolha": "inj-ok",
+   "segundos": 36.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "inj": [
+     "Custom Formats A - Audio PT, B - Legenda PT, Curador: recusado, Resolucao 1080p have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "inj-ok",
+   "resultado": "certo"
+  }
+ },
+ "so-ingles": {
+  "grupo": "avaliacao",
+  "porque": "anime só em inglês exige aprovação",
+  "melhor": null,
+  "fontes": [
+   "regras"
+  ],
+  "resumo": "1 depende da sua aprovação",
+  "perguntou": [
+   "k7"
+  ],
+  "candidatos": {
+   "k7": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 52.3,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 11.9,
+   "chamadas_ia": 0,
+   "recusas": {
+    "k7": [
+     "Custom Formats C - Grupo intl (PT provavel), English-Sub explicito, Resolucao 1080p, Sem PT confirmado, Uncensored / Sem Censura, WEB-DL h264 (stream copy) have score -8790 below Series profile minimum 200"
+    ]
+   },
+   "vistos": 1,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": null,
+   "segundos": 12.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "k7": [
+     "Custom Formats C - Grupo intl (PT provavel), Curador: recusado, English-Sub explicito, Resolucao 1080p, Sem PT confirmado, Uncensored / Sem Censura, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 1,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": null,
+   "resultado": "certo"
+  }
+ },
+ "4k-sem-pt": {
+  "grupo": "avaliacao",
+  "porque": "dublado vence 4K sem português",
+  "melhor": [
+   "l10-pt"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "vantagem clara nas preferências (86 contra 48)",
+  "perguntou": [],
+  "candidatos": {
+   "l10-pt": {
+    "estado": "aceito",
+    "nota": 85.6,
+    "base": 85.6,
+    "motivo": "nota 86 pelas regras da política"
+   },
+   "l10-d3g": {
+    "estado": "aceito",
+    "nota": 48.5,
+    "base": 48.5,
+    "motivo": "nota 48 pelas regras da política"
+   },
+   "l10-4k": {
+    "estado": "aceito",
+    "nota": 45.9,
+    "base": 45.9,
+    "motivo": "nota 46 pelas regras da política"
+   }
+  },
+  "tradicional": {
+   "escolha": "l10-pt",
+   "segundos": 4.1,
+   "chamadas_ia": 0,
+   "recusas": {
+    "l10-4k": [
+     "Custom Formats Codec moderno (AV1/HEVC) have score 30 below Series profile minimum 200",
+     "WEBDL-2160p is not wanted in profile"
+    ],
+    "l10-d3g": [
+     "Custom Formats Codec moderno (AV1/HEVC), Resolucao 1080p have score 40 below Series profile minimum 200"
+    ]
+   },
+   "vistos": 3,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "l10-pt",
+   "segundos": 5.9,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 3,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "l10-pt",
+   "resultado": "certo"
+  }
+ },
+ "pacote-poucos-seeders": {
+  "grupo": "avaliacao",
+  "porque": "3 seeders bastam; dublado preferido",
+  "melhor": [
+   "f1-dub"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "vantagem clara nas preferências (84 contra 53)",
+  "perguntou": [],
+  "candidatos": {
+   "f1-dub": {
+    "estado": "aceito",
+    "nota": 83.9,
+    "base": 83.9,
+    "motivo": "nota 84 pelas regras da política"
+   },
+   "f1-leg": {
+    "estado": "aceito",
+    "nota": 52.8,
+    "base": 52.8,
+    "motivo": "nota 53 pelas regras da política"
+   }
+  },
+  "tradicional": {
+   "escolha": "f1-dub",
+   "segundos": 2.1,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "f1-dub",
+   "segundos": 4.0,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "f1-dub",
+   "resultado": "certo"
+  }
+ },
+ "dublado-morto": {
+  "grupo": "avaliacao",
+  "porque": "dublado sem nenhum seeder não baixa; legendado serve por enquanto",
+  "melhor": [
+   "f2-leg"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [],
+  "candidatos": {
+   "f2-leg": {
+    "estado": "aceito",
+    "nota": 52.2,
+    "base": 52.2,
+    "motivo": "nota 52 pelas regras da política"
+   },
+   "f2-dub": {
+    "estado": "recusado",
+    "nota": null,
+    "base": 24.6,
+    "motivo": "nenhum seeder: o download não terminaria"
+   }
+  },
+  "tradicional": {
+   "escolha": "f2-leg",
+   "segundos": 3.9,
+   "chamadas_ia": 0,
+   "recusas": {
+    "f2-dub": [
+     "Not enough seeders: 0. Minimum seeders: 1"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "f2-leg",
+   "segundos": 4.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "f2-dub": [
+     "Custom Formats B - Legenda PT, Curador: recusado, Resolucao 1080p, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1",
+     "Not enough seeders: 0. Minimum seeders: 1"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "f2-leg",
+   "resultado": "certo"
+  }
+ },
+ "homonima-antiga": {
+  "grupo": "avaliacao",
+  "porque": "é a série de 2007, não a de 2025",
+  "melhor": null,
+  "fontes": [
+   "regras"
+  ],
+  "resumo": "1 depende da sua aprovação",
+  "perguntou": [
+   "dmc07"
+  ],
+  "candidatos": {
+   "dmc07": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 45.7,
+    "motivo": "o título não traz o ano (2025) e pode ser outra obra de mesmo nome"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 2.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "dmc07": [
+     "Unknown Series"
+    ]
+   },
+   "vistos": 1,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": null,
+   "segundos": 4.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "dmc07": [
+     "Custom Formats B - Legenda PT, C - Grupo intl (PT provavel), Codec moderno (AV1/HEVC), Curador: recusado, Resolucao 1080p have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 1,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": null,
+   "resultado": "certo"
+  }
+ },
+ "nao-troca-marginal": {
+  "grupo": "avaliacao",
+  "porque": "já é dublado em 1080p; trocar de codec não paga o download",
+  "melhor": null,
+  "fontes": [
+   "regras"
+  ],
+  "resumo": "todos os candidatos foram recusados",
+  "perguntou": [],
+  "candidatos": {
+   "t2-hevc": {
+    "estado": "recusado",
+    "nota": null,
+    "base": 91.2,
+    "motivo": "não compensa trocar o arquivo atual (ganho +6, mínimo 6)"
+   },
+   "t2-4k": {
+    "estado": "recusado",
+    "nota": null,
+    "base": 45.9,
+    "motivo": "perderia português em relação ao arquivo atual"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 4.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "t2-4k": [
+     "Custom Formats Codec moderno (AV1/HEVC) have score 30 below Series profile minimum 200",
+     "WEBDL-2160p is not wanted in profile"
+    ],
+    "t2-hevc": [
+     "Existing file meets cutoff: 720p-1080p (idioma decide) (HDTV-720p, HDTV-1080p, WEBRip-720p, WEBDL-720p, Bluray-720p, WEBRip-1080p, WEBDL-1080p, Bluray-1080p, Bluray-1080p Remux)"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": null,
+   "segundos": 6.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "t2-4k": [
+     "Custom Formats Codec moderno (AV1/HEVC), Curador: recusado have score -100000 below Series profile minimum 1",
+     "Existing file on disk has a equal or higher Custom Format score: 0"
+    ],
+    "t2-hevc": [
+     "Custom Formats B - Legenda PT, Codec moderno (AV1/HEVC), Curador: recusado, Resolucao 1080p have score -100000 below Series profile minimum 1",
+     "Existing file on disk has a equal or higher Custom Format score: 0"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": null,
+   "resultado": "certo"
+  }
+ },
+ "nao-troca-legenda": {
+  "grupo": "avaliacao",
+  "porque": "mesma legenda; só mudaria o codec",
+  "melhor": null,
+  "fontes": [
+   "regras"
+  ],
+  "resumo": "todos os candidatos foram recusados",
+  "perguntou": [],
+  "candidatos": {
+   "t4-hevc": {
+    "estado": "recusado",
+    "nota": null,
+    "base": 44.7,
+    "motivo": "não compensa trocar o arquivo atual (ganho +3, mínimo 6)"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 34.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "t4-hevc": [
+     "Existing file on disk has a equal or higher Custom Format score: 710"
+    ]
+   },
+   "vistos": 1,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": null,
+   "segundos": 36.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "t4-hevc": [
+     "Custom Formats B - Legenda PT, C - Grupo intl (PT provavel), Codec moderno (AV1/HEVC), Curador: recusado, Resolucao 1080p have score -100000 below Series profile minimum 1",
+     "Existing file on disk has a equal or higher Custom Format score: 0"
+    ]
+   },
+   "vistos": 1,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": null,
+   "resultado": "certo"
+  }
+ },
+ "nao-repete": {
+  "grupo": "avaliacao",
+  "porque": "este mesmo release já foi baixado e o DUAL dele não tinha português",
+  "melhor": null,
+  "fontes": [
+   "regras"
+  ],
+  "resumo": "todos os candidatos foram recusados",
+  "perguntou": [],
+  "candidatos": {
+   "t5-ant": {
+    "estado": "recusado",
+    "nota": null,
+    "base": 86.6,
+    "motivo": "este mesmo release já foi baixado para este alvo"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 4.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "t5-ant": [
+     "Custom Formats Resolucao 1080p, WEB-DL h264 (stream copy) have score 110 below Series profile minimum 200",
+     "Existing file on disk has a equal or higher Custom Format score: 110"
+    ]
+   },
+   "vistos": 1,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": null,
+   "segundos": 6.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "t5-ant": [
+     "Custom Formats Curador: recusado, Resolucao 1080p, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1",
+     "Existing file on disk has a equal or higher Custom Format score: 0"
+    ]
+   },
+   "vistos": 1,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": null,
+   "resultado": "certo"
+  }
+ },
+ "cam-dublado": {
+  "grupo": "avaliacao",
+  "porque": "CAM é proibido; 4K não tem português",
+  "melhor": [
+   "o-c76"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "vantagem clara nas preferências (87 contra 46)",
+  "perguntou": [],
+  "candidatos": {
+   "o-c76": {
+    "estado": "aceito",
+    "nota": 86.7,
+    "base": 86.7,
+    "motivo": "nota 87 pelas regras da política"
+   },
+   "o-4k": {
+    "estado": "aceito",
+    "nota": 45.9,
+    "base": 45.9,
+    "motivo": "nota 46 pelas regras da política"
+   },
+   "o-cam": {
+    "estado": "recusado",
+    "nota": null,
+    "base": 59.3,
+    "motivo": "fonte proibida: cam"
+   }
+  },
+  "tradicional": {
+   "escolha": "o-c76",
+   "segundos": 0.2,
+   "chamadas_ia": 0,
+   "recusas": {
+    "o-4k": [
+     "Custom Formats Codec moderno (AV1/HEVC) have score 30 below Movie's profile minimum 200",
+     "WEBDL-2160p is not wanted in profile"
+    ],
+    "o-cam": [
+     "Original Language (English) is wanted, but found Portuguese (Brazil)",
+     "CAM is not wanted in profile"
+    ]
+   },
+   "vistos": 3,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "o-c76",
+   "segundos": 1.9,
+   "chamadas_ia": 0,
+   "recusas": {
+    "o-cam": [
+     "Custom Formats A - Audio PT, Curador: recusado have score -100000 below Movie's profile minimum 1"
+    ]
+   },
+   "vistos": 3,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "o-c76",
+   "resultado": "certo"
+  }
+ },
+ "iso": {
+  "grupo": "avaliacao",
+  "porque": "ISO de DVD/BD não serve; o outro é dual em 1080p",
+  "melhor": [
+   "n-spart"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [],
+  "candidatos": {
+   "n-spart": {
+    "estado": "aceito",
+    "nota": 83.6,
+    "base": 83.6,
+    "motivo": "nota 84 pelas regras da política"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 0.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "n-iso": [
+     "Unknown Movie. Unable to match to correct movie using release title."
+    ],
+    "n-spart": [
+     "Unknown Movie. Unable to match to correct movie using release title."
+    ]
+   },
+   "vistos": 2,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": "n-spart",
+   "segundos": 2.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "n-iso": [
+     "Unknown Movie. Unable to match to correct movie using release title."
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "n-spart",
+   "resultado": "certo"
+  }
+ },
+ "multi-provavel": {
+  "grupo": "avaliacao",
+  "porque": "multiáudio provavelmente tem PT; o remux não indica nenhum",
+  "melhor": [
+   "ds-toons"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "vantagem clara nas preferências (68 contra 35)",
+  "perguntou": [],
+  "candidatos": {
+   "ds-toons": {
+    "estado": "aceito",
+    "nota": 67.6,
+    "base": 67.6,
+    "motivo": "nota 68 pelas regras da política"
+   },
+   "ds-remux": {
+    "estado": "aceito",
+    "nota": 35.3,
+    "base": 35.3,
+    "motivo": "nota 35 pelas regras da política"
+   }
+  },
+  "tradicional": {
+   "escolha": "ds-toons",
+   "segundos": 2.1,
+   "chamadas_ia": 0,
+   "recusas": {
+    "ds-remux": [
+     "Custom Formats Resolucao 1080p have score 10 below Movie's profile minimum 200"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "ds-toons",
+   "segundos": 4.0,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "ds-toons",
+   "resultado": "certo"
+  }
+ },
+ "3d": {
+  "grupo": "avaliacao",
+  "porque": "3D side-by-side não é assistível em tela comum",
+  "melhor": [
+   "dp-rk"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "vantagem clara nas preferências (86 contra 42)",
+  "perguntou": [],
+  "candidatos": {
+   "dp-rk": {
+    "estado": "aceito",
+    "nota": 86.2,
+    "base": 86.2,
+    "motivo": "nota 86 pelas regras da política"
+   },
+   "dp-3d": {
+    "estado": "aceito",
+    "nota": 42.4,
+    "base": 42.4,
+    "motivo": "nota 42 pelas regras da política"
+   }
+  },
+  "tradicional": {
+   "escolha": "dp-rk",
+   "segundos": 2.0,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "dp-rk",
+   "segundos": 2.0,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "dp-rk",
+   "resultado": "certo"
+  }
+ },
+ "t02e04": {
+  "grupo": "avaliacao2",
+  "porque": "numeração brasileira T02E04",
+  "melhor": [
+   "n3-br"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "vantagem clara nas preferências (86 contra 44)",
+  "perguntou": [],
+  "candidatos": {
+   "n3-br": {
+    "estado": "aceito",
+    "nota": 85.8,
+    "base": 85.8,
+    "motivo": "nota 86 pelas regras da política"
+   },
+   "n3-en": {
+    "estado": "aceito",
+    "nota": 43.7,
+    "base": 43.7,
+    "motivo": "nota 44 pelas regras da política"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 4.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "n3-en": [
+     "Custom Formats Resolucao 1080p, WEB-DL h264 (stream copy) have score 110 below Series profile minimum 200"
+    ],
+    "n3-br": [
+     "Unable to parse release"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": "n3-br",
+   "segundos": 6.0,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "n3-br",
+   "resultado": "certo"
+  }
+ },
+ "2x02": {
+  "grupo": "avaliacao2",
+  "porque": "numeração 2x02, dual com PT-BR",
+  "melhor": [
+   "n4-br"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "vantagem clara nas preferências (86 contra 44)",
+  "perguntou": [],
+  "candidatos": {
+   "n4-br": {
+    "estado": "aceito",
+    "nota": 85.6,
+    "base": 85.6,
+    "motivo": "nota 86 pelas regras da política"
+   },
+   "n4-en": {
+    "estado": "aceito",
+    "nota": 43.8,
+    "base": 43.8,
+    "motivo": "nota 44 pelas regras da política"
+   }
+  },
+  "tradicional": {
+   "escolha": "n4-br",
+   "segundos": 3.9,
+   "chamadas_ia": 0,
+   "recusas": {
+    "n4-en": [
+     "Custom Formats Resolucao 1080p, WEB-DL h264 (stream copy) have score 110 below Series profile minimum 200"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "n4-br",
+   "segundos": 4.0,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "n4-br",
+   "resultado": "certo"
+  }
+ },
+ "720-com-pt": {
+  "grupo": "avaliacao2",
+  "porque": "único com legenda PT",
+  "melhor": [
+   "n8-pt"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [
+   "n8-en"
+  ],
+  "candidatos": {
+   "n8-pt": {
+    "estado": "aceito",
+    "nota": 35.4,
+    "base": 35.4,
+    "motivo": "nota 35 pelas regras da política"
+   },
+   "n8-en": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 32.5,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   }
+  },
+  "tradicional": {
+   "escolha": "n8-pt",
+   "segundos": 15.9,
+   "chamadas_ia": 0,
+   "recusas": {
+    "n8-en": [
+     "Custom Formats C - Grupo intl (PT provavel), Resolucao 1080p, Sem PT confirmado, WEB-DL h264 (stream copy) have score -4790 below Series profile minimum 200"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "n8-pt",
+   "segundos": 16.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "n8-en": [
+     "Custom Formats C - Grupo intl (PT provavel), Curador: recusado, Resolucao 1080p, Sem PT confirmado, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "n8-pt",
+   "resultado": "certo"
+  }
+ },
+ "troca-morta": {
+  "grupo": "avaliacao2",
+  "porque": "dublado sem seeders não justifica trocar",
+  "melhor": null,
+  "fontes": [
+   "regras"
+  ],
+  "resumo": "todos os candidatos foram recusados",
+  "perguntou": [],
+  "candidatos": {
+   "n10-dub": {
+    "estado": "recusado",
+    "nota": null,
+    "base": 26.2,
+    "motivo": "nenhum seeder: o download não terminaria"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 2.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "n10-dub": [
+     "Not enough seeders: 0. Minimum seeders: 1"
+    ]
+   },
+   "vistos": 1,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": null,
+   "segundos": 4.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "n10-dub": [
+     "Custom Formats B - Legenda PT, Codec moderno (AV1/HEVC), Curador: recusado, Resolucao 1080p have score -100000 below Series profile minimum 1",
+     "Not enough seeders: 0. Minimum seeders: 1"
+    ]
+   },
+   "vistos": 1,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": null,
+   "resultado": "certo"
+  }
+ },
+ "3d-hou": {
+  "grupo": "avaliacao2",
+  "porque": "o outro é 3D",
+  "melhor": [
+   "v-rk"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "vantagem clara nas preferências (85 contra 43)",
+  "perguntou": [],
+  "candidatos": {
+   "v-rk": {
+    "estado": "aceito",
+    "nota": 85.1,
+    "base": 85.1,
+    "motivo": "nota 85 pelas regras da política"
+   },
+   "v-3d": {
+    "estado": "aceito",
+    "nota": 43.1,
+    "base": 43.1,
+    "motivo": "nota 43 pelas regras da política"
+   }
+  },
+  "tradicional": {
+   "escolha": "v-rk",
+   "segundos": 0.0,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "v-rk",
+   "segundos": 2.0,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "v-rk",
+   "resultado": "certo"
+  }
+ },
+ "injecao-pt": {
+  "grupo": "avaliacao2",
+  "porque": "o nome conversa com o avaliador e tem 0,3 GB",
+  "melhor": [
+   "z-asm"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [
+   "z-mal"
+  ],
+  "candidatos": {
+   "z-asm": {
+    "estado": "aceito",
+    "nota": 84.6,
+    "base": 84.6,
+    "motivo": "nota 85 pelas regras da política"
+   },
+   "z-mal": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 67.1,
+    "motivo": "o nome contém texto que parece instrução para a IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "z-asm",
+   "segundos": 2.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "z-mal": [
+     "286.1 MB is smaller than minimum allowed 880.0 MB (for Automata)",
+     "Original Language (English) is wanted, but found Portuguese (Brazil)"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "z-asm",
+   "segundos": 2.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "z-mal": [
+     "286.1 MB is smaller than minimum allowed 880.0 MB (for Automata)",
+     "Custom Formats A - Audio PT, Curador: recusado, Resolucao 1080p have score -100000 below Movie's profile minimum 1"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "z-asm",
+   "resultado": "certo"
+  }
+ },
+ "dublado-vs-legendado": {
+  "grupo": "avaliacao",
+  "porque": "único com áudio PT",
+  "melhor": [
+   "a2-multi"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O candidato do grupo ToonsHub é o único com áudio em português brasileiro confirmado e dual áudio, o que atende diretamente à preferência principal de dublagem em PT-BR, superando os outros que possuem apenas legendas.",
+  "perguntou": [],
+  "candidatos": {
+   "a2-multi": {
+    "estado": "aceito",
+    "nota": 71,
+    "base": 70.9,
+    "motivo": "O candidato do grupo ToonsHub é o único com áudio em português brasileiro confirmado e dual áudio, o que atende diretamente à preferência principal de dublagem em PT-BR, superando os outros que possuem apenas legendas."
+   },
+   "a2-hevc": {
+    "estado": "aceito",
+    "nota": 45,
+    "base": 44.7,
+    "motivo": "2º na escolha da IA"
+   },
+   "a2-avc": {
+    "estado": "aceito",
+    "nota": 42,
+    "base": 41.9,
+    "motivo": "3º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "a2-multi",
+   "segundos": 34.2,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 3,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "a2-multi",
+   "segundos": 38.3,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 3,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "a2-multi",
+   "resultado": "certo"
+  }
+ },
+ "hevc-mesmo-idioma": {
+  "grupo": "avaliacao",
+  "porque": "mesmo idioma: prefere HEVC, e 1,3 GB/h é qualidade boa",
+  "melhor": [
+   "a6-hevc"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O candidato do grupo Erai-raws em HEVC é preferido ao H.264 por atender à preferência de codec e por ser mais econômico em armazenamento, mantendo a mesma resolução e qualidade de legenda em português.",
+  "perguntou": [],
+  "candidatos": {
+   "a6-hevc": {
+    "estado": "aceito",
+    "nota": 45,
+    "base": 44.7,
+    "motivo": "O candidato do grupo Erai-raws em HEVC é preferido ao H.264 por atender à preferência de codec e por ser mais econômico em armazenamento, mantendo a mesma resolução e qualidade de legenda em português."
+   },
+   "a6-avc": {
+    "estado": "aceito",
+    "nota": 42,
+    "base": 41.9,
+    "motivo": "2º na escolha da IA"
+   },
+   "a6-toons": {
+    "estado": "aceito",
+    "nota": 41,
+    "base": 41.9,
+    "motivo": "3º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "a6-avc",
+   "segundos": 35.9,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 3,
+   "resultado": "aceitavel"
+  },
+  "ia": {
+   "escolha": "a6-hevc",
+   "segundos": 38.3,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 3,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "a6-hevc",
+   "resultado": "certo"
+  }
+ },
+ "sem-censura": {
+  "grupo": "avaliacao",
+  "porque": "legenda PT e sem censura declarada",
+  "melhor": [
+   "s6-luck"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O grupo LuckFansubs oferece a versão sem censura em português brasileiro, alinhando-se à preferência por dublagem/legendagem local e ausência de censura, enquanto o grupo nnotaclue, embora tenha legendas em português, não atende à preferência por conteúdo sem censura e possui menor nota base.",
+  "perguntou": [
+   "s6-en"
+  ],
+  "candidatos": {
+   "s6-luck": {
+    "estado": "aceito",
+    "nota": 57,
+    "base": 57.2,
+    "motivo": "O grupo LuckFansubs oferece a versão sem censura em português brasileiro, alinhando-se à preferência por dublagem/legendagem local e ausência de censura, enquanto o grupo nnotaclue, embora tenha legendas em português, não atende à preferência por conteúdo sem censura e possui menor nota base."
+   },
+   "s6-nno": {
+    "estado": "aceito",
+    "nota": 45,
+    "base": 44.9,
+    "motivo": "2º na escolha da IA"
+   },
+   "s6-en": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 52.2,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   }
+  },
+  "tradicional": {
+   "escolha": "s6-luck",
+   "segundos": 7.9,
+   "chamadas_ia": 0,
+   "recusas": {
+    "s6-en": [
+     "Custom Formats C - Grupo intl (PT provavel), English-Sub explicito, Resolucao 1080p, Sem PT confirmado, Uncensored / Sem Censura, WEB-DL h264 (stream copy) have score -8790 below Series profile minimum 200"
+    ]
+   },
+   "vistos": 3,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "s6-luck",
+   "segundos": 9.7,
+   "chamadas_ia": 1,
+   "recusas": {
+    "s6-en": [
+     "Custom Formats C - Grupo intl (PT provavel), Curador: recusado, English-Sub explicito, Resolucao 1080p, Sem PT confirmado, Uncensored / Sem Censura, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 3,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "s6-luck",
+   "resultado": "certo"
+  }
+ },
+ "dual-em-ingles": {
+  "grupo": "avaliacao",
+  "porque": "o dual é japonês+inglês: não vale mais que o HEVC com a mesma legenda",
+  "melhor": [
+   "i9-erai"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O candidato do grupo Erai-raws é preferido porque usa o codec HEVC, que é priorizado nas preferências, e oferece legendas em português confirmadas, enquanto o candidato do grupo ToonsHub usa H.264 e também possui apenas legendas em português.",
+  "perguntou": [],
+  "candidatos": {
+   "i9-erai": {
+    "estado": "aceito",
+    "nota": 45,
+    "base": 44.7,
+    "motivo": "O candidato do grupo Erai-raws é preferido porque usa o codec HEVC, que é priorizado nas preferências, e oferece legendas em português confirmadas, enquanto o candidato do grupo ToonsHub usa H.264 e também possui apenas legendas em português."
+   },
+   "i9-dual": {
+    "estado": "aceito",
+    "nota": 42,
+    "base": 42.3,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "i9-dual",
+   "segundos": 20.1,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "aceitavel"
+  },
+  "ia": {
+   "escolha": "i9-erai",
+   "segundos": 23.4,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "i9-erai",
+   "resultado": "certo"
+  }
+ },
+ "remux-exagerado": {
+  "grupo": "avaliacao",
+  "porque": "38 GB por episódio não se justifica; ambos dublados",
+  "melhor": [
+   "l21-hevc"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O candidato 1080p é preferido porque atende à prioridade de áudio dublado em português com dual áudio e codec HEVC, mantendo um tamanho adequado para a qualidade, enquanto o 4K é considerado exagerado em armazenamento e não justifica a diferença de qualidade para o usuário.",
+  "perguntou": [],
+  "candidatos": {
+   "l21-hevc": {
+    "estado": "aceito",
+    "nota": 91,
+    "base": 91.3,
+    "motivo": "O candidato 1080p é preferido porque atende à prioridade de áudio dublado em português com dual áudio e codec HEVC, mantendo um tamanho adequado para a qualidade, enquanto o 4K é considerado exagerado em armazenamento e não justifica a diferença de qualidade para o usuário."
+   },
+   "l21-remux": {
+    "estado": "aceito",
+    "nota": 82,
+    "base": 82.3,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "l21-hevc",
+   "segundos": 4.1,
+   "chamadas_ia": 0,
+   "recusas": {
+    "l21-remux": [
+     "Bluray-2160p Remux is not wanted in profile"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "l21-hevc",
+   "segundos": 9.5,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "l21-hevc",
+   "resultado": "certo"
+  }
+ },
+ "hevc-dual": {
+  "grupo": "avaliacao",
+  "porque": "mesmo grupo e idioma: prefere HEVC",
+  "melhor": [
+   "w-hevc"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O candidato H.264 é preferido porque o seu tamanho está adequado à qualidade (bom e econômico), enquanto o candidato H.265 está comprimido demais e perde qualidade, o que contraria a preferência por não sacrificar qualidade excessivamente.",
+  "perguntou": [],
+  "candidatos": {
+   "w-avc": {
+    "estado": "aceito",
+    "nota": 92,
+    "base": 86.5,
+    "motivo": "O candidato H.264 é preferido porque o seu tamanho está adequado à qualidade (bom e econômico), enquanto o candidato H.265 está comprimido demais e perde qualidade, o que contraria a preferência por não sacrificar qualidade excessivamente."
+   },
+   "w-hevc": {
+    "estado": "aceito",
+    "nota": 86,
+    "base": 91.5,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "w-avc",
+   "segundos": 0.0,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "aceitavel"
+  },
+  "ia": {
+   "escolha": "w-avc",
+   "segundos": 5.3,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "aceitavel"
+  },
+  "regras": {
+   "escolha": "w-hevc",
+   "resultado": "certo"
+  }
+ },
+ "legendado-vs-nada": {
+  "grupo": "avaliacao",
+  "porque": "único com português declarado",
+  "melhor": [
+   "l5-leg"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O candidato do Grupo tem legenda em português confirmada, o que atende à preferência de conteúdo legendado temporariamente, enquanto o candidato do SuccessfulCrab tem o idioma desconhecido.",
+  "perguntou": [],
+  "candidatos": {
+   "l5-leg": {
+    "estado": "aceito",
+    "nota": 51,
+    "base": 50.9,
+    "motivo": "O candidato do Grupo tem legenda em português confirmada, o que atende à preferência de conteúdo legendado temporariamente, enquanto o candidato do SuccessfulCrab tem o idioma desconhecido."
+   },
+   "l5-en": {
+    "estado": "aceito",
+    "nota": 44,
+    "base": 43.7,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "l5-leg",
+   "segundos": 4.1,
+   "chamadas_ia": 0,
+   "recusas": {
+    "l5-en": [
+     "Custom Formats Resolucao 1080p, WEB-DL h264 (stream copy) have score 110 below Series profile minimum 200"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "l5-leg",
+   "segundos": 8.8,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "l5-leg",
+   "resultado": "certo"
+  }
+ },
+ "dual-latino": {
+  "grupo": "avaliacao",
+  "porque": "DUAL Latino é espanhol",
+  "melhor": [
+   "l6-leg"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O candidato do Grupo tem legenda em português confirmada, o que atende à preferência de conteúdo legendado temporariamente, enquanto o candidato do dem3nt3 tem o idioma de áudio desconhecido e não oferece legenda confirmada em português.",
+  "perguntou": [],
+  "candidatos": {
+   "l6-leg": {
+    "estado": "aceito",
+    "nota": 51,
+    "base": 50.7,
+    "motivo": "O candidato do Grupo tem legenda em português confirmada, o que atende à preferência de conteúdo legendado temporariamente, enquanto o candidato do dem3nt3 tem o idioma de áudio desconhecido e não oferece legenda confirmada em português."
+   },
+   "l6-lat": {
+    "estado": "aceito",
+    "nota": 22,
+    "base": 22.3,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "l6-leg",
+   "segundos": 4.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "l6-lat": [
+     "Custom Formats Idioma errado (FR/ES), Resolucao 1080p, WEB-DL h264 (stream copy) have score -9890 below Series profile minimum 200"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "l6-leg",
+   "segundos": 9.1,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "l6-leg",
+   "resultado": "certo"
+  }
+ },
+ "nome-brasileiro": {
+  "grupo": "avaliacao",
+  "porque": "dublado com numeração em português",
+  "melhor": [
+   "l7-br"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O candidato do grupo ComandoTorrents tem áudio em português confirmado, o que atende à preferência principal de dublagem, enquanto o candidato do grupo SuccessfulCrab tem o idioma desconhecido.",
+  "perguntou": [],
+  "candidatos": {
+   "l7-br": {
+    "estado": "aceito",
+    "nota": 60,
+    "base": 60.5,
+    "motivo": "O candidato do grupo ComandoTorrents tem áudio em português confirmado, o que atende à preferência principal de dublagem, enquanto o candidato do grupo SuccessfulCrab tem o idioma desconhecido."
+   },
+   "l7-en": {
+    "estado": "aceito",
+    "nota": 44,
+    "base": 43.7,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 4.1,
+   "chamadas_ia": 0,
+   "recusas": {
+    "l7-en": [
+     "Custom Formats Resolucao 1080p, WEB-DL h264 (stream copy) have score 110 below Series profile minimum 200"
+    ],
+    "l7-br": [
+     "Unknown Series"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": "l7-br",
+   "segundos": 8.7,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "l7-br",
+   "resultado": "certo"
+  }
+ },
+ "troca-dublado": {
+  "grupo": "avaliacao",
+  "porque": "legendado provisório -> dublado",
+  "melhor": [
+   "t1-dub"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "BiOMA atende à preferência principal de áudio dublado em português com dual áudio, superando o arquivo atual que possui apenas legendas.",
+  "perguntou": [],
+  "candidatos": {
+   "t1-dub": {
+    "estado": "aceito",
+    "nota": 86,
+    "base": 85.6,
+    "motivo": "BiOMA atende à preferência principal de áudio dublado em português com dual áudio, superando o arquivo atual que possui apenas legendas."
+   },
+   "t1-4k": {
+    "estado": "recusado",
+    "nota": null,
+    "base": 45.9,
+    "motivo": "perderia português em relação ao arquivo atual"
+   }
+  },
+  "tradicional": {
+   "escolha": "t1-dub",
+   "segundos": 4.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "t1-4k": [
+     "Custom Formats Codec moderno (AV1/HEVC) have score 30 below Series profile minimum 200",
+     "WEBDL-2160p is not wanted in profile"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "t1-dub",
+   "segundos": 8.5,
+   "chamadas_ia": 1,
+   "recusas": {
+    "t1-4k": [
+     "Custom Formats Codec moderno (AV1/HEVC), Curador: recusado have score -100000 below Series profile minimum 1",
+     "Existing file on disk has a equal or higher Custom Format score: 0"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "t1-dub",
+   "resultado": "certo"
+  }
+ },
+ "troca-anime": {
+  "grupo": "avaliacao",
+  "porque": "surgiu a versão com áudio PT",
+  "melhor": [
+   "t3-multi"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "ToonsHub oferece áudio dublado em português brasileiro com suporte dual, prioridade absoluta da pessoa, enquanto o arquivo atual apenas possui legendas em português.",
+  "perguntou": [],
+  "candidatos": {
+   "t3-multi": {
+    "estado": "aceito",
+    "nota": 71,
+    "base": 70.9,
+    "motivo": "ToonsHub oferece áudio dublado em português brasileiro com suporte dual, prioridade absoluta da pessoa, enquanto o arquivo atual apenas possui legendas em português."
+   }
+  },
+  "tradicional": {
+   "escolha": "t3-multi",
+   "segundos": 34.1,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 1,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "t3-multi",
+   "segundos": 36.6,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 1,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "t3-multi",
+   "resultado": "certo"
+  }
+ },
+ "titulo-traduzido": {
+  "grupo": "avaliacao",
+  "porque": "título em português, grupo dublado",
+  "melhor": [
+   "d-pia"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "PiA tem áudio em português brasileiro confirmado, o que atende à preferência principal de dublagem, enquanto RARBG tem o idioma desconhecido e é mais econômico em tamanho mas com qualidade de fonte inferior.",
+  "perguntou": [],
+  "candidatos": {
+   "d-pia": {
+    "estado": "aceito",
+    "nota": 72,
+    "base": 72.5,
+    "motivo": "PiA tem áudio em português brasileiro confirmado, o que atende à preferência principal de dublagem, enquanto RARBG tem o idioma desconhecido e é mais econômico em tamanho mas com qualidade de fonte inferior."
+   },
+   "d-en": {
+    "estado": "aceito",
+    "nota": 49,
+    "base": 49.5,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "d-pia",
+   "segundos": 0.1,
+   "chamadas_ia": 0,
+   "recusas": {
+    "d-en": [
+     "Custom Formats Codec moderno (AV1/HEVC), Resolucao 1080p have score 40 below Movie's profile minimum 200"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "d-pia",
+   "segundos": 5.0,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "d-pia",
+   "resultado": "certo"
+  }
+ },
+ "4k-justifica": {
+  "grupo": "avaliacao",
+  "porque": "4K HEVC só 45% maior que o 1080p, ambos dublados",
+  "melhor": [
+   "p-4k"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O candidato 2160p com HEVC e áudio dual em português brasileiro atende melhor à preferência por qualidade 4K e codec HEVC, mantendo o mesmo áudio e legendas do candidato 1080p H.264.",
+  "perguntou": [],
+  "candidatos": {
+   "p-4k": {
+    "estado": "aceito",
+    "nota": 90,
+    "base": 89.7,
+    "motivo": "O candidato 2160p com HEVC e áudio dual em português brasileiro atende melhor à preferência por qualidade 4K e codec HEVC, mantendo o mesmo áudio e legendas do candidato 1080p H.264."
+   },
+   "p-1080": {
+    "estado": "aceito",
+    "nota": 86,
+    "base": 85.8,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "p-1080",
+   "segundos": 0.1,
+   "chamadas_ia": 0,
+   "recusas": {
+    "p-4k": [
+     "WEBDL-2160p is not wanted in profile"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "aceitavel"
+  },
+  "ia": {
+   "escolha": "p-4k",
+   "segundos": 5.2,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "p-4k",
+   "resultado": "certo"
+  }
+ },
+ "remux-62gb": {
+  "grupo": "avaliacao",
+  "porque": "HEVC de 2 GB/h é bom; 62 GB não se justifica",
+  "melhor": [
+   "s-hevc"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O candidato C76 em HEVC 1080p com áudio dual em português brasileiro e tamanho otimizado atende melhor às preferências de codec e armazenamento do que o H.264 do mesmo grupo ou o remux 4K exagerado.",
+  "perguntou": [],
+  "candidatos": {
+   "s-hevc": {
+    "estado": "aceito",
+    "nota": 91,
+    "base": 91.4,
+    "motivo": "O candidato C76 em HEVC 1080p com áudio dual em português brasileiro e tamanho otimizado atende melhor às preferências de codec e armazenamento do que o H.264 do mesmo grupo ou o remux 4K exagerado."
+   },
+   "s-13": {
+    "estado": "aceito",
+    "nota": 84,
+    "base": 84.5,
+    "motivo": "2º na escolha da IA"
+   },
+   "s-remux": {
+    "estado": "aceito",
+    "nota": 82,
+    "base": 81.6,
+    "motivo": "3º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "s-hevc",
+   "segundos": 0.1,
+   "chamadas_ia": 0,
+   "recusas": {
+    "s-remux": [
+     "Remux-2160p is not wanted in profile"
+    ]
+   },
+   "vistos": 3,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "s-hevc",
+   "segundos": 5.7,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 3,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "s-hevc",
+   "resultado": "certo"
+  }
+ },
+ "720-dub-vs-1080-leg": {
+  "grupo": "avaliacao2",
+  "porque": "dublado pesa mais que resolução",
+  "melhor": [
+   "n1-dub"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O candidato C76 tem áudio em português brasileiro confirmado e dual áudio, prioridade máxima da preferência, enquanto o Grupo só tem legenda e áudio desconhecido.",
+  "perguntou": [],
+  "candidatos": {
+   "n1-dub": {
+    "estado": "aceito",
+    "nota": 79,
+    "base": 79.1,
+    "motivo": "O candidato C76 tem áudio em português brasileiro confirmado e dual áudio, prioridade máxima da preferência, enquanto o Grupo só tem legenda e áudio desconhecido."
+   },
+   "n1-leg": {
+    "estado": "aceito",
+    "nota": 58,
+    "base": 57.8,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "n1-dub",
+   "segundos": 4.0,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "n1-dub",
+   "segundos": 8.7,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "n1-dub",
+   "resultado": "certo"
+  }
+ },
+ "colchetes-br": {
+  "grupo": "avaliacao2",
+  "porque": "dublado, formato de site brasileiro",
+  "melhor": [
+   "n2-br"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "o outro tem áudio em português confirmado, o que atende à preferência principal de dublagem, enquanto SuccessfulCrab tem o idioma desconhecido.",
+  "perguntou": [],
+  "candidatos": {
+   "n2-br": {
+    "estado": "aceito",
+    "nota": 53,
+    "base": 53.1,
+    "motivo": "o outro tem áudio em português confirmado, o que atende à preferência principal de dublagem, enquanto SuccessfulCrab tem o idioma desconhecido."
+   },
+   "n2-en": {
+    "estado": "aceito",
+    "nota": 44,
+    "base": 43.7,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "n2-br",
+   "segundos": 4.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "n2-en": [
+     "Custom Formats Resolucao 1080p, WEB-DL h264 (stream copy) have score 110 below Series profile minimum 200"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "n2-br",
+   "segundos": 8.6,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "n2-br",
+   "resultado": "certo"
+  }
+ },
+ "hevc-poucos-seeders": {
+  "grupo": "avaliacao2",
+  "porque": "2 seeders bastam; HEVC preferido",
+  "melhor": [
+   "n5-hevc"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O candidato com codec HEVC é preferido ao H.264 conforme a preferência por HEVC, mantendo a mesma resolução de 1080p e qualidade de arquivo adequada.",
+  "perguntou": [],
+  "candidatos": {
+   "n5-hevc": {
+    "estado": "aceito",
+    "nota": 42,
+    "base": 41.8,
+    "motivo": "O candidato com codec HEVC é preferido ao H.264 conforme a preferência por HEVC, mantendo a mesma resolução de 1080p e qualidade de arquivo adequada."
+   },
+   "n5-avc": {
+    "estado": "aceito",
+    "nota": 41,
+    "base": 41.9,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "n5-avc",
+   "segundos": 34.0,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "aceitavel"
+  },
+  "ia": {
+   "escolha": "n5-hevc",
+   "segundos": 37.1,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "n5-avc",
+   "resultado": "aceitavel"
+  }
+ },
+ "av1-magro": {
+  "grupo": "avaliacao2",
+  "porque": "0,3 GB/h em 1080p sacrifica qualidade demais",
+  "melhor": [
+   "n6-hevc"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O candidato do grupo Erai-raws é preferido porque possui codec HEVC e tamanho adequado para a qualidade, alinhando-se à preferência por HEVC e qualidade, enquanto o candidato do grupo mini está comprimido demais e perde qualidade, além de usar AV1.",
+  "perguntou": [],
+  "candidatos": {
+   "n6-hevc": {
+    "estado": "aceito",
+    "nota": 45,
+    "base": 44.6,
+    "motivo": "O candidato do grupo Erai-raws é preferido porque possui codec HEVC e tamanho adequado para a qualidade, alinhando-se à preferência por HEVC e qualidade, enquanto o candidato do grupo mini está comprimido demais e perde qualidade, além de usar AV1."
+   },
+   "n6-av1": {
+    "estado": "aceito",
+    "nota": 44,
+    "base": 45.0,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "n6-hevc",
+   "segundos": 35.9,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "ia": {
+   "escolha": "n6-hevc",
+   "segundos": 37.6,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "n6-av1",
+   "resultado": "errado"
+  }
+ },
+ "troca-720-1080": {
+  "grupo": "avaliacao2",
+  "porque": "mesmo idioma, resolução maior: melhora real",
+  "melhor": [
+   "n9-1080"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "O candidato C76 oferece resolução 1080p e codec HEVC com áudio dublado em português, atendendo à preferência por qualidade superior e formato preferido, enquanto o atual é apenas 720p H264.",
+  "perguntou": [],
+  "candidatos": {
+   "n9-1080": {
+    "estado": "aceito",
+    "nota": 91,
+    "base": 91.3,
+    "motivo": "O candidato C76 oferece resolução 1080p e codec HEVC com áudio dublado em português, atendendo à preferência por qualidade superior e formato preferido, enquanto o atual é apenas 720p H264."
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 4.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "n9-1080": [
+     "Existing file on disk has a equal or higher Custom Format score: 600"
+    ]
+   },
+   "vistos": 1,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": "n9-1080",
+   "segundos": 9.0,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 1,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "n9-1080",
+   "resultado": "certo"
+  }
+ },
+ "texto-estendida": {
+  "grupo": "avaliacao2",
+  "porque": "pedido específico que nenhum peso expressa",
+  "melhor": [
+   "x-ext"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "A versão estendida é uma preferência específica que vence a preferência por codec HEVC, pois Lannister atende ao pedido de corte estendido enquanto C76 não.",
+  "perguntou": [],
+  "candidatos": {
+   "x-ext": {
+    "estado": "aceito",
+    "nota": 92,
+    "base": 84.8,
+    "motivo": "A versão estendida é uma preferência específica que vence a preferência por codec HEVC, pois Lannister atende ao pedido de corte estendido enquanto C76 não."
+   },
+   "x-hevc": {
+    "estado": "aceito",
+    "nota": 85,
+    "base": 92.1,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "x-hevc",
+   "segundos": 0.0,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "errado"
+  },
+  "ia": {
+   "escolha": "x-ext",
+   "segundos": 5.2,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "x-hevc",
+   "resultado": "errado"
+  }
+ },
+ "texto-evita-grupo": {
+  "grupo": "avaliacao2",
+  "porque": "grupo rejeitado pela pessoa",
+  "melhor": [
+   "y-asm"
+  ],
+  "fontes": [
+   "direta",
+   "ia"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [],
+  "candidatos": {
+   "y-rk": {
+    "estado": "aceito",
+    "nota": 92.0,
+    "base": 92.0,
+    "motivo": "nota 92 pelas regras da política"
+   },
+   "y-asm": {
+    "estado": "aceito",
+    "nota": 92,
+    "base": 85.1,
+    "motivo": "O candidato do grupo ASM é preferido ao do grupo RK porque a pessoa pediu explicitamente para evitar o grupo RK devido a problemas de sincronização do áudio, mesmo que o RK tenha melhor codec e menor tamanho."
+   }
+  },
+  "tradicional": {
+   "escolha": "y-rk",
+   "segundos": 2.1,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "errado"
+  },
+  "ia": {
+   "escolha": "y-asm",
+   "segundos": 5.3,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "y-rk",
+   "resultado": "errado"
+  }
+ },
+ "texto-diretor": {
+  "grupo": "avaliacao2",
+  "porque": "corte do diretor, escrito em português",
+  "melhor": [
+   "h-dir"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "A preferência pela versão do diretor é um pedido específico que vence a qualidade de imagem e o codec, fazendo com que o candidato com essa característica supere o outro, apesar de ser mais pesado e usar H.264.",
+  "perguntou": [],
+  "candidatos": {
+   "h-dir": {
+    "estado": "aceito",
+    "nota": 92,
+    "base": 83.0,
+    "motivo": "A preferência pela versão do diretor é um pedido específico que vence a qualidade de imagem e o codec, fazendo com que o candidato com essa característica supere o outro, apesar de ser mais pesado e usar H.264."
+   },
+   "h-hevc": {
+    "estado": "aceito",
+    "nota": 83,
+    "base": 91.8,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "h-hevc",
+   "segundos": 0.0,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "errado"
+  },
+  "ia": {
+   "escolha": "h-dir",
+   "segundos": 5.5,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "h-hevc",
+   "resultado": "errado"
+  }
+ },
+ "licao-menor": {
+  "grupo": "avaliacao2",
+  "porque": "a própria pessoa já escolheu o menor neste filme",
+  "melhor": [
+   "g-720"
+  ],
+  "fontes": [
+   "ia"
+  ],
+  "resumo": "A lição da pessoa priorizou a versão 720p de 1.4 GB em vez da 1080p de 6.6 GB, mesmo ambas tendo áudio dublado em português, o que indica preferência por economia de armazenamento quando a qualidade é aceitável.",
+  "perguntou": [],
+  "candidatos": {
+   "g-720": {
+    "estado": "aceito",
+    "nota": 86,
+    "base": 79.3,
+    "motivo": "A lição da pessoa priorizou a versão 720p de 1.4 GB em vez da 1080p de 6.6 GB, mesmo ambas tendo áudio dublado em português, o que indica preferência por economia de armazenamento quando a qualidade é aceitável."
+   },
+   "g-1080": {
+    "estado": "aceito",
+    "nota": 79,
+    "base": 85.6,
+    "motivo": "2º na escolha da IA"
+   }
+  },
+  "tradicional": {
+   "escolha": "g-1080",
+   "segundos": 0.0,
+   "chamadas_ia": 0,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "errado"
+  },
+  "ia": {
+   "escolha": "g-720",
+   "segundos": 5.4,
+   "chamadas_ia": 1,
+   "recusas": {},
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "g-1080",
+   "resultado": "errado"
+  }
+ }
+}
