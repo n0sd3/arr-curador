@@ -1,0 +1,7 @@
+dados-prod/
+dados/
+teste/dados/
+.env
+*.db
+__pycache__/
+.pytest_cache/

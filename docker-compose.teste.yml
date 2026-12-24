@@ -1,0 +1,30 @@
+# Ambiente ISOLADO de teste. Rede, volumes, portas e cliente de download próprios.
+# Não conhece Prowlarr, qBittorrent, Sonarr nem Radarr de produção.
+name: curador-teste
+services:
+  sonarr:
+    image: linuxserver/sonarr:latest
+    environment: {PUID: 1000, PGID: 1000, TZ: America/Sao_Paulo, SONARR__AUTH__APIKEY: "${TESTE_SONARR_KEY:?}", SONARR__AUTH__METHOD: Forms, SONARR__AUTH__REQUIRED: DisabledForLocalAddresses}
+    volumes: ["./teste/dados/sonarr:/config", "./teste/dados/midia:/dados"]
+    ports: ["18989:8989"]
+    restart: unless-stopped
+  radarr:
+    image: linuxserver/radarr:latest
+    environment: {PUID: 1000, PGID: 1000, TZ: America/Sao_Paulo, RADARR__AUTH__APIKEY: "${TESTE_RADARR_KEY:?}", RADARR__AUTH__METHOD: Forms, RADARR__AUTH__REQUIRED: DisabledForLocalAddresses}
+    volumes: ["./teste/dados/radarr:/config", "./teste/dados/midia:/dados"]
+    ports: ["17878:7878"]
+    restart: unless-stopped
+  sim:
+    build: {context: ., dockerfile: sim/Dockerfile}
+    volumes: ["./teste/dados/midia:/dados", "./sim/dados:/sim-dados:ro"]
+    ports: ["127.0.0.1:18701:8701"]
+    restart: unless-stopped
+  curador:
+    build: .
+    image: curador:dev
+    env_file: .env
+    environment: {CURADOR_CONFIG: /config/curador.toml, TZ: America/Sao_Paulo}
+    volumes: ["./config/curador.teste.toml:/config/curador.toml:ro", "./teste/dados/curador:/dados"]
+    ports: ["18700:8700"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    restart: unless-stopped

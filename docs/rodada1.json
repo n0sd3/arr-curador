@@ -1,0 +1,322 @@
+{
+ "wf-parenteses": {
+  "grupo": "ajuste",
+  "porque": "único com PT-BR; o Sonarr não associa este título",
+  "melhor": [
+   "wf"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [
+   "wf-erai",
+   "wf-varyg"
+  ],
+  "candidatos": {
+   "wf": {
+    "estado": "aceito",
+    "nota": 43.8,
+    "base": 43.8,
+    "motivo": "nota 44 pelas regras da política"
+   },
+   "wf-erai": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 32.5,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   },
+   "wf-varyg": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 32.5,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 14.2,
+   "chamadas_ia": 0,
+   "recusas": {
+    "wf-erai": [
+     "Custom Formats C - Grupo intl (PT provavel), Resolucao 1080p, Sem PT confirmado, WEB-DL h264 (stream copy) have score -4790 below Series profile minimum 200"
+    ],
+    "wf-varyg": [
+     "Custom Formats C - Grupo intl (PT provavel), Resolucao 1080p, Sem PT confirmado, WEB-DL h264 (stream copy) have score -4790 below Series profile minimum 200"
+    ],
+    "wf": [
+     "Unknown Series"
+    ]
+   },
+   "vistos": 3,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": "wf",
+   "segundos": 15.9,
+   "chamadas_ia": 0,
+   "recusas": {
+    "wf-erai": [
+     "Custom Formats C - Grupo intl (PT provavel), Curador: recusado, Resolucao 1080p, Sem PT confirmado, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1"
+    ],
+    "wf-varyg": [
+     "Custom Formats C - Grupo intl (PT provavel), Curador: recusado, Resolucao 1080p, Sem PT confirmado, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 3,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "wf",
+   "resultado": "certo"
+  }
+ },
+ "sem-ano": {
+  "grupo": "ajuste",
+  "porque": "mesma série, título sem o ano",
+  "melhor": [
+   "dmc"
+  ],
+  "fontes": [
+   "regras",
+   "regras",
+   "regras"
+  ],
+  "resumo": "nenhum candidato aceito",
+  "perguntou": [
+   "dmc",
+   "dmc-en"
+  ],
+  "candidatos": {
+   "dmc": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 70.5,
+    "motivo": "o título não traz o ano (2025) e pode ser outra obra de mesmo nome"
+   },
+   "dmc-en": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 36.8,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 33.9,
+   "chamadas_ia": 0,
+   "recusas": {
+    "dmc-en": [
+     "Custom Formats Codec moderno (AV1/HEVC), Resolucao 1080p, Sem PT confirmado have score -4960 below Series profile minimum 200"
+    ],
+    "dmc": [
+     "Unknown Series"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": null,
+   "segundos": 34.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "dmc-en": [
+     "Custom Formats Codec moderno (AV1/HEVC), Curador: recusado, Resolucao 1080p, Sem PT confirmado have score -100000 below Series profile minimum 1"
+    ],
+    "dmc": [
+     "Custom Formats A - Audio PT, B - Legenda PT, Curador: recusado, Resolucao 1080p, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "perguntou"
+  },
+  "regras": {
+   "escolha": null,
+   "resultado": "perguntou"
+  }
+ },
+ "qwaser-ii": {
+  "grupo": "ajuste",
+  "porque": "'II S01' é a temporada 2, com legenda PT",
+  "melhor": [
+   "qw"
+  ],
+  "fontes": [
+   "direta",
+   "direta",
+   "regras",
+   "direta",
+   "direta",
+   "regras"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [
+   "qw-en"
+  ],
+  "candidatos": {
+   "qw": {
+    "estado": "aceito",
+    "nota": 45.1,
+    "base": 45.1,
+    "motivo": "nota 45 pelas regras da política"
+   },
+   "qw-en": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 54.1,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 199.9,
+   "chamadas_ia": 0,
+   "recusas": {
+    "qw-en": [
+     "Custom Formats Codec moderno (AV1/HEVC), Resolucao 1080p, Sem PT confirmado, Uncensored / Sem Censura have score -3960 below Series profile minimum 200"
+    ],
+    "qw": [
+     "Unknown Series"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": "qw",
+   "segundos": 200.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "qw-en": [
+     "Custom Formats Codec moderno (AV1/HEVC), Curador: recusado, Resolucao 1080p, Sem PT confirmado, Uncensored / Sem Censura have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "qw",
+   "resultado": "certo"
+  }
+ },
+ "temporada-completa": {
+  "grupo": "ajuste",
+  "porque": "grupo brasileiro com legenda PT",
+  "melhor": [
+   "brf"
+  ],
+  "fontes": [
+   "direta"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [
+   "cut-ing"
+  ],
+  "candidatos": {
+   "brf": {
+    "estado": "aceito",
+    "nota": 39.0,
+    "base": 39.0,
+    "motivo": "nota 39 pelas regras da política"
+   },
+   "cut-ing": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 36.6,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 49.9,
+   "chamadas_ia": 0,
+   "recusas": {
+    "cut-ing": [
+     "Custom Formats Codec moderno (AV1/HEVC), Resolucao 1080p, Sem PT confirmado have score -4960 below Series profile minimum 200"
+    ],
+    "brf": [
+     "Unable to parse release"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": "brf",
+   "segundos": 50.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "cut-ing": [
+     "Custom Formats Codec moderno (AV1/HEVC), Curador: recusado, Resolucao 1080p, Sem PT confirmado have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "brf",
+   "resultado": "certo"
+  }
+ },
+ "sem-resolucao": {
+  "grupo": "ajuste",
+  "porque": "único com PT; não informa resolução",
+  "melhor": [
+   "fenix"
+  ],
+  "fontes": [
+   "direta",
+   "direta"
+  ],
+  "resumo": "único candidato que cumpre as restrições",
+  "perguntou": [
+   "fen-toons"
+  ],
+  "candidatos": {
+   "fenix": {
+    "estado": "aceito",
+    "nota": 24.5,
+    "base": 24.5,
+    "motivo": "nota 24 pelas regras da política"
+   },
+   "fen-toons": {
+    "estado": "perguntar",
+    "nota": null,
+    "base": 52.3,
+    "motivo": "sem português confirmado (áudio ou legenda)"
+   }
+  },
+  "tradicional": {
+   "escolha": null,
+   "segundos": 12.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "fenix": [
+     "Unknown is not wanted in profile"
+    ],
+    "fen-toons": [
+     "Custom Formats C - Grupo intl (PT provavel), English-Sub explicito, Resolucao 1080p, Sem PT confirmado, Uncensored / Sem Censura, WEB-DL h264 (stream copy) have score -8790 below Series profile minimum 200"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "nada"
+  },
+  "ia": {
+   "escolha": "fenix",
+   "segundos": 12.0,
+   "chamadas_ia": 0,
+   "recusas": {
+    "fen-toons": [
+     "Custom Formats C - Grupo intl (PT provavel), Curador: recusado, English-Sub explicito, Resolucao 1080p, Sem PT confirmado, Uncensored / Sem Censura, WEB-DL h264 (stream copy) have score -100000 below Series profile minimum 1"
+    ]
+   },
+   "vistos": 2,
+   "resultado": "certo"
+  },
+  "regras": {
+   "escolha": "fenix",
+   "resultado": "certo"
+  }
+ }
+}

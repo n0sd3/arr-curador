@@ -1,0 +1,59 @@
+"""Cliente único para Ollama (/v1), llama-server e qualquer API compatível com OpenAI, com provedores em cascata."""
+import asyncio, json, logging, re, time
+
+import httpx
+
+log = logging.getLogger("curador.llm")
+
+
+class IAIndisponivel(Exception): pass
+
+
+class LLM:
+    def __init__(self, provedores, cliente=None, ao_usar=None):
+        self.provs = provedores
+        self.http = cliente or httpx.AsyncClient(timeout=None)
+        self.vaga = asyncio.Semaphore(1)  # a GPU atende um pedido por vez; enfileirar aqui evita empilhar no servidor
+        self.uso = {"chamadas": 0, "falhas": 0, "segundos": 0.0, "tokens": 0}
+        self.pausa_ate, self.ultimo_erro, self.ao_usar = 0, None, ao_usar
+
+    async def json(self, sistema, usuario, esquema, fila="fundo", max_tokens=500, prazo=40):
+        if not self.provs: raise IAIndisponivel("nenhum provedor configurado")
+        if time.time() < self.pausa_ate: raise IAIndisponivel(f"em pausa após falha: {self.ultimo_erro}")
+        try:
+            async with asyncio.timeout(prazo):
+                async with self.vaga:
+                    for p in self.provs:
+                        try: return await self._um(p, sistema, usuario, esquema, fila, max_tokens)
+                        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as e:
+                            self.uso["falhas"] += 1
+                            self.ultimo_erro = f"{p['modelo']}: {type(e).__name__} {str(e)[:150]}"
+                            log.warning("provedor falhou: %s", self.ultimo_erro)
+        except TimeoutError:
+            self.ultimo_erro = f"sem resposta em {prazo}s"
+            raise IAIndisponivel(self.ultimo_erro) from None
+        self.pausa_ate = time.time() + 60  # disjuntor: não repete a falha a cada release
+        raise IAIndisponivel(self.ultimo_erro)
+
+    async def _um(self, p, sistema, usuario, esquema, fila, max_tokens):
+        t0 = time.time()
+        corpo = {"model": p["modelo"], "temperature": 0, "max_tokens": max_tokens,
+                 "messages": [{"role": "system", "content": sistema}, {"role": "user", "content": usuario}],
+                 "response_format": {"type": "json_schema", "json_schema": {"name": "resposta", "strict": True, "schema": esquema}}}
+        if p.get("raciocinio"): corpo["reasoning_effort"] = p["raciocinio"]
+        cab = dict(p.get("cabecalhos_chat" if fila == "chat" else "cabecalhos_fundo") or {})
+        if p.get("chave"): cab["Authorization"] = f"Bearer {p['chave']}"
+        r = await self.http.post(p["url"].rstrip("/") + "/chat/completions", json=corpo, headers=cab)
+        r.raise_for_status()
+        d = r.json()
+        esc = d["choices"][0]
+        if esc.get("finish_reason") == "length": raise ValueError("resposta cortada")
+        txt = re.sub(r"<think>.*?</think>", "", esc["message"]["content"] or "", flags=re.S).strip()
+        txt = re.sub(r"^```(?:json)?|```$", "", txt).strip()
+        saida = json.loads(txt)
+        if not isinstance(saida, dict): raise ValueError("JSON não é objeto")
+        dt, tk = time.time() - t0, (d.get("usage") or {}).get("total_tokens", 0)
+        self.uso["chamadas"] += 1; self.uso["segundos"] += dt; self.uso["tokens"] += tk
+        self.ultimo_erro = None
+        if self.ao_usar: self.ao_usar(dt, tk)
+        return saida

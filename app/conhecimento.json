@@ -1,0 +1,9 @@
+{
+ "indexador": {"BJ-Share": {"legenda_pt": 1, "dual_pt": 1}},
+ "grupo": {
+  "PiA": {"audio_pt": 0.95, "legenda_pt": 0.95, "dual_pt": 1}, "OLYMPUS": {"audio_pt": 0.8, "legenda_pt": 0.95, "dual_pt": 1}, "BiOMA": {"legenda_pt": 0.95, "dual_pt": 1},
+  "C76": {"dual_pt": 1, "legenda_pt": 0.9}, "SiGLA": {"dual_pt": 1, "legenda_pt": 0.9}, "TupaC": {"dual_pt": 1}, "LAPUMiA": {"dual_pt": 1}, "Lucano22": {"dual_pt": 1, "legenda_pt": 0.9}, "Anitsu": {"dual_pt": 1, "legenda_pt": 0.9},
+  "DKB": {"legenda_pt": 0.95}, "BRF": {"legenda_pt": 0.95}, "Breeze": {"legenda_pt": 0.95}, "Anipakku": {"legenda_pt": 0.95}, "WF": {"legenda_pt": 1}, "FenixFansub": {"legenda_pt": 1}, "FênixFansub": {"legenda_pt": 1},
+  "LuckFansubs": {"legenda_pt": 1}, "MADFSUB": {"legenda_pt": 1, "hardsub": true}, "Erai-raws": {"legenda_pt": 0.73}, "Judas": {"legenda_pt": 0.88}
+ }
+}

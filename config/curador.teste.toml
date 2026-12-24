@@ -1,0 +1,37 @@
+# Configuração do ambiente de TESTE. "env:NOME" lê o valor do ambiente (.env).
+historico_s = 20
+reenvio_s = 30
+
+[acesso]
+senha = "env:CURADOR_SENHA"
+chave_torznab = "env:CURADOR_CHAVE_TORZNAB"
+
+# Provedores em cascata: o primeiro que responder vale. Aceita Ollama (/v1), llama-server e APIs compatíveis com OpenAI.
+[[llm]]
+url = "http://host.docker.internal:11440/v1"
+modelo = "bonsai-2:27b"
+raciocinio = "none"
+cabecalhos_fundo = { x-queue-lane = "background" }
+cabecalhos_chat = { x-queue-lane = "chat" }
+
+[sonarr]
+url = "http://sonarr:8989"
+chave = "env:TESTE_SONARR_KEY"
+
+[radarr]
+url = "http://radarr:7878"
+chave = "env:TESTE_RADARR_KEY"
+
+[[indexador]]
+nome = "nekoBT"
+url = "http://sim:8701/nekobt/api"
+
+[[indexador]]
+nome = "BJ-Share"
+url = "http://sim:8701/bjshare/api"
+sem_anime = true
+
+[[indexador]]
+nome = "Nyaa"
+url = "http://sim:8701/nyaa/api"
+so_manual = true  # igual à produção: só aparece na busca interativa

@@ -1,0 +1,115 @@
+"""Gateway Torznab: o *arr consulta aqui, o gateway consulta os indexadores reais e devolve os itens com o veredito."""
+import asyncio, logging, time, xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+
+import httpx
+from defusedxml.ElementTree import fromstring
+
+log = logging.getLogger("curador.torznab")
+NS = {"torznab": "http://torznab.com/schemas/2015/feed", "newznab": "http://www.newznab.com/DTD/2010/feeds/attributes/", "atom": "http://www.w3.org/2005/Atom"}
+for k, v in NS.items(): ET.register_namespace(k, v)
+MAX_BYTES = 12_000_000
+
+
+class ErroIndexador(Exception): pass
+
+
+class Gateway:
+    def __init__(self, indexadores, db, cliente=None):
+        self.idx = {i["nome"].lower().replace(" ", "-"): i for i in indexadores}
+        self.db, self.http = db, cliente or httpx.AsyncClient(timeout=40, follow_redirects=True)
+        self.pausa, self.saude, self.mem = {}, {}, {}
+
+    def escolher(self, app, quais, anime, automatico=False):
+        nomes = list(self.idx) if quais == "todos" else [q for q in quais.split(",") if q in self.idx]
+        return {n: self.idx[n] for n in nomes if app in self.idx[n].get("apps", ["sonarr", "radarr"]) and not (anime and self.idx[n].get("sem_anime"))
+                and not (automatico and self.idx[n].get("so_manual"))}
+
+    async def _um(self, nome, params):
+        i = self.idx[nome]
+        k = (nome, tuple(sorted(params.items())))
+        if (m := self.mem.get(k)) and m[0] > time.time(): return m[1]
+        if (p := self.pausa.get(nome, 0)) > time.time(): raise ErroIndexador(f"{nome}: em pausa por mais {int(p - time.time())}s (limite do indexador)")
+        try: r = await self.http.get(i["url"], params={**params, **({"apikey": i["chave"]} if i.get("chave") else {})})
+        except httpx.HTTPError as e:
+            self.saude[nome] = f"falha: {type(e).__name__}"
+            raise ErroIndexador(f"{nome}: {type(e).__name__}") from None  # sem a URL: ela contém a chave
+        if r.status_code == 429:
+            seg = int(r.headers.get("retry-after") or 0) if (r.headers.get("retry-after") or "0").isdigit() else 0
+            self.pausa[nome] = time.time() + min(21600, max(300, seg))
+        if r.status_code != 200:
+            self.saude[nome] = f"HTTP {r.status_code}"
+            raise ErroIndexador(f"{nome}: HTTP {r.status_code}")
+        if len(r.content) > MAX_BYTES: raise ErroIndexador(f"{nome}: resposta grande demais")
+        try: raiz = fromstring(r.content)
+        except Exception: raise ErroIndexador(f"{nome}: XML inválido") from None
+        if raiz.tag == "error": raise ErroIndexador(f"{nome}: {raiz.get('description', 'erro')[:120]}")
+        self.saude[nome] = "ok"
+        self.mem = {a: b for a, b in self.mem.items() if b[0] > time.time()}
+        self.mem[k] = (time.time() + (3600 if params.get("t") == "caps" else 300 if params.get("q") else 45), r.content)
+        return r.content
+
+    async def caps(self, app, quais):
+        """Interseção do que os indexadores aceitam: assim o *arr só envia parâmetros que todos entendem."""
+        rs = await asyncio.gather(*(self._um(n, {"t": "caps"}) for n in self.escolher(app, quais, False)), return_exceptions=True)
+        raizes = [fromstring(r) for r in rs if isinstance(r, bytes)]
+        if not raizes: raise ErroIndexador(str(next((r for r in rs if r), "nenhum indexador configurado para este app")))
+        base = raizes[0]
+        for tag in ("search", "tv-search", "movie-search"):
+            nos = [r.find(f"searching/{tag}") for r in raizes]
+            b = base.find(f"searching/{tag}")
+            if b is None: continue
+            com = [set((n.get("supportedParams") or "q").split(",")) for n in nos if n is not None and n.get("available") == "yes"]
+            b.set("available", "yes" if com else "no")
+            b.set("supportedParams", ",".join(sorted(set.intersection(*com))) if com else "q")
+        cats, vistos = base.find("categories"), set()
+        if cats is not None:
+            vistos = {c.get("id") for c in cats}
+            for r in raizes[1:]:
+                for c in r.findall("categories/category"):
+                    if c.get("id") not in vistos: cats.append(c); vistos.add(c.get("id"))
+        return ET.tostring(base, encoding="utf-8", xml_declaration=True)
+
+    async def buscar(self, app, quais, params, automatico=False):
+        cats = [c for c in params.get("cat", "").split(",") if c]
+        nomes = self.escolher(app, quais, anime=app == "sonarr" and bool(cats) and all(c == "5070" for c in cats), automatico=automatico)
+        rs = await asyncio.gather(*(self._um(n, params) for n in nomes), return_exceptions=True)
+        itens, erros = [], []
+        for nome, r in zip(nomes, rs):
+            if isinstance(r, ErroIndexador): erros.append(str(r)); log.warning("%s", r); continue
+            if isinstance(r, BaseException): raise r
+            for el in fromstring(r).iter("item"):
+                if x := self._item(el, self.idx[nome]["nome"]): itens.append({**x, "id": f"i{len(itens)}"})
+        if nomes and len(erros) == len(nomes): raise ErroIndexador("; ".join(erros))
+        return itens
+
+    @staticmethod
+    def _item(el, nome):
+        at = {a.get("name", "").lower(): a.get("value") for ns in ("torznab", "newznab") for a in el.findall(f"{{{NS[ns]}}}attr")}
+        enc = el.find("enclosure")
+        titulo = (el.findtext("title") or "").strip()
+        link = (enc.get("url") if enc is not None else None) or el.findtext("link") or at.get("magneturl")
+        if not titulo or not link: return None
+        num = lambda v: int(v) if v and str(v).isdigit() else None
+        try: pub = parsedate_to_datetime(el.findtext("pubDate") or "")
+        except (ValueError, TypeError): pub = datetime.now(timezone.utc)
+        if pub.tzinfo is None: pub = pub.replace(tzinfo=timezone.utc)
+        return {"titulo": titulo, "link": link, "guid": el.findtext("guid"), "indexador": nome, "el": el, "seeders": num(at.get("seeders")),
+                "tamanho": num(at.get("size")) or num(el.findtext("size")) or (num(enc.get("length")) if enc is not None else 0) or 0,
+                "protocolo": "usenet" if enc is not None and "nzb" in (enc.get("type") or "") else "torrent",
+                "pub": pub.isoformat(), "idade_h": max(0, (datetime.now(timezone.utc) - pub).total_seconds() / 3600)}
+
+
+def montar(itens):
+    rss = ET.Element("rss", version="2.0")
+    canal = ET.SubElement(rss, "channel")
+    ET.SubElement(canal, "title").text = "Curador"
+    for i in itens:
+        i["el"].find("title").text = i["saida"]
+        canal.append(i["el"])
+    return ET.tostring(rss, encoding="utf-8", xml_declaration=True)
+
+
+def erro(codigo, texto):
+    return ET.tostring(ET.Element("error", code=str(codigo), description=texto), encoding="utf-8", xml_declaration=True)
