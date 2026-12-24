@@ -62,7 +62,7 @@ class Motor:
 
     # ---------------------------------------------------------- configuração
     def opcao(self, k):
-        padrao = {"submodo": "ia", "reserva": "regras", "simular": True, "prazo_s": 45, "max_candidatos": 6, "margem_direta": 30, "perfil_tradicional": {}}
+        padrao = {"submodo": "ia", "reserva": "regras", "simular": True, "prazo_s": 45, "max_candidatos": 6, "margem_direta": 30, "vigia_s": 1200, "perfil_tradicional": {}}
         return self.db.cfg(k, padrao.get(k))
 
     def saber(self, tipo, nome):
@@ -372,7 +372,7 @@ class Motor:
         return None
 
     def _ficha(self, ref, f, base, horas, titulo=None):
-        d = {"id": ref, "audio_pt": f["audio_pt"], "legenda_pt": f["legenda_pt"], "dual": f["dual"], "resolucao": f["resolucao"], "codec": f["codec"], "fonte": f["fonte"],
+        d = {"id": ref, "audio_pt": f["audio_pt"], "legenda_pt": f["legenda_pt"], "dual_com_portugues": bool(f["dual"] and f["audio_pt"] in ("sim", "provavel")), "resolucao": f["resolucao"], "codec": f["codec"], "fonte": f["fonte"],
              "gb": round(f["tamanho"] / 1e9, 2), "gb_por_hora": round(f["tamanho"] / 1e9 / horas, 1), "tamanho_para_a_qualidade": leitor.peso(f, horas), "nota_base": round(base)}
         if f["hdr"]: d["hdr"] = f["hdr"]
         if f["sem_censura"]: d["sem_censura"] = True
@@ -485,7 +485,7 @@ class Motor:
             ab = self.db.um("select id,motivo,dados from reenvios where app=? and alvo=? and estado='aberto'", a.app, alvo)
             if not ab:
                 self.db.x("insert into reenvios(ts,app,alvo,nome,dados,motivo,proxima,estado) values(?,?,?,?,?,?,?,'aberto')",
-                          time.time(), a.app, alvo, nome, json.dumps({"itens": novos, "troca": troca}, ensure_ascii=False), motivo, time.time() + (1200 if alvo_i else 300))
+                          time.time(), a.app, alvo, nome, json.dumps({"itens": novos, "troca": troca}, ensure_ascii=False), motivo, time.time() + (self.opcao("vigia_s") if alvo_i else 300))
             elif ab["motivo"] == "espera":  # surgiu release novo enquanto a IA não volta: entra na mesma espera
                 d = json.loads(ab["dados"])
                 tem = {i["titulo"] for i in novos}

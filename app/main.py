@@ -148,7 +148,7 @@ async def estado():
 async def opcoes(req: Request):
     d = await req.json()
     regras = {"submodo": lambda v: v in ("ia", "hibrido"), "reserva": lambda v: v in ("regras", "tradicional", "esperar"), "simular": lambda v: isinstance(v, bool),
-              "prazo_s": lambda v: type(v) is int and 5 <= v <= 55, "max_candidatos": lambda v: type(v) is int and 2 <= v <= 12, "margem_direta": lambda v: type(v) is int and 5 <= v <= 100}
+              "prazo_s": lambda v: type(v) is int and 5 <= v <= 55, "vigia_s": lambda v: type(v) is int and 30 <= v <= 86400, "max_candidatos": lambda v: type(v) is int and 2 <= v <= 12, "margem_direta": lambda v: type(v) is int and 5 <= v <= 100}
     for k, v in d.items():
         if k not in regras or not regras[k](v): raise HTTPException(422, f"valor inválido para {k}")
     for k, v in d.items(): db.gravar(k, v)

@@ -85,18 +85,19 @@ async def main():
     # 4. filme: híbrido, HTTP 429 e reenvio
     filme = next(o for o in await f.get("movie") if not o["hasFile"] and o["tmdbId"] == 293660)
     dp = r("dp", "Deadpool 2016 1080p BluRay DUAL x265-C76", 4, 40, real=PT_EN, tipo="filme")
-    await cur.post("opcoes", json={"submodo": "hibrido"})
+    await cur.post("opcoes", json={"submodo": "hibrido", "vigia_s": 60})
     await itens(dp); await sim.post("/controle/falha429", json=["dp"])
     await cmd(f, "MoviesSearch", movieIds=[filme["id"]]); await asyncio.sleep(5)
     ok("429 no torrent: nada baixado, mas fica vigiado", "dp" not in await baixados() and any(x["app"] == "radarr" and x["estado"] == "aberto" for x in (await cur.get("reenvios")).json()))
     d = (await cur.get("decisoes", params={"q": "Deadpool"})).json()
     ok("decisão registrada em modo híbrido", bool(d) and d[0]["modo"] == "hibrido", str(d[0]["resumo"] if d else ""))
     await sim.post("/controle/falha429", json=[]); await cur.post("opcoes", json={"submodo": "ia"})
-    print("  aguardando o reenvio (o Radarr pausa o indexador após o 429; a vigia tenta depois de 20 min)...", flush=True)
+    print("  aguardando o reenvio (no teste a vigia tenta a cada minuto; o normal é 20)...", flush=True)
     if "--sem-espera" not in sys.argv:
         t0 = time.time()
         while time.time() - t0 < 2100 and "dp" not in await baixados(): await asyncio.sleep(15)
         await importar(f)
+        await cur.post("opcoes", json={"vigia_s": 1200})
         ok("vigia reenvia e o filme é importado", "dp" in await baixados() and (await f.get(f"movie/{filme['id']}"))["hasFile"], f"{time.time() - t0:.0f}s {[(x['estado'], x['retorno']) for x in (await cur.get('reenvios')).json() if x['app'] == 'radarr'][:2]}")
 
     # 5. tradicional com simulação

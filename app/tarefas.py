@@ -134,6 +134,8 @@ class Tarefas:
                 rel = {"title": i["saida"], "downloadUrl": i["link"], "protocol": i.get("protocolo") or "torrent", "publishDate": i["pub"], "size": i["tamanho"], "seeders": i["seeders"]}
                 ret = await self.empurrar(a, rel)
             except Exception as e: ret = f"erro: {str(e)[:200]}"  # noqa: BLE001
+            if ret.startswith("adiado"):
+                self.db.x("update reenvios set proxima=?, retorno=? where id=?", time.time() + self.m.opcao("vigia_s"), ret, r["id"]); continue
             n = r["tentativas"] + 1
             estado = "recusado" if ret.startswith("recusado") else "desistiu" if n >= 4 else "aberto"
             self.db.x("update reenvios set tentativas=?, proxima=?, estado=?, retorno=? where id=?", n, time.time() + 1800 * 4 ** (n - 1), estado, ret, r["id"])
@@ -144,6 +146,7 @@ class Tarefas:
         idx = next((i for i in await a.get("indexer") if any("/torznab/" in str(f.get("value")) for f in i["fields"] if f["name"] == "baseUrl")), None)
         if idx: corpo["indexerId"] = idx["id"]
         r = (await a.push(corpo) or [{}])[0]
+        if r.get("rejections") and r.get("temporarilyRejected"): return "adiado: " + "; ".join(r["rejections"])[:300]  # ex.: indexador bloqueado após 429
         if r.get("rejections"): return f"recusado pelo {a.app.capitalize()}: " + "; ".join(r["rejections"])[:300]
         return "enviado"
 
@@ -160,6 +163,6 @@ class Tarefas:
             ret = await self.empurrar(a, d) if c and c["estado"] == "aceito" else "não enviado: " + (c["motivo"] if c else "a obra não está mais com o Curador")
         except Exception as e: ret = f"erro: {str(e)[:200]}"  # noqa: BLE001
         self.db.x("update aprovacoes set retorno=? where id=?", ret, id)
-        if ret == "enviado" or ret.startswith("erro"):
-            self.db.x("insert into reenvios(ts,app,alvo,nome,dados,motivo,proxima,estado) values(?,?,?,?,?,'vigia',?,'aberto')", time.time(), r["app"], r["alvo"], r["nome"], json.dumps({"itens": [d["item"]], "troca": True}, ensure_ascii=False), time.time() + 1200)
+        if (ret == "enviado" or ret.startswith(("erro", "adiado"))) and not self.db.um("select 1 from reenvios where app=? and alvo=? and estado='aberto'", r["app"], r["alvo"]):
+            self.db.x("insert into reenvios(ts,app,alvo,nome,dados,motivo,proxima,estado) values(?,?,?,?,?,'vigia',?,'aberto')", time.time(), r["app"], r["alvo"], r["nome"], json.dumps({"itens": [d["item"]], "troca": True}, ensure_ascii=False), time.time() + self.m.opcao("vigia_s"))
         return ret

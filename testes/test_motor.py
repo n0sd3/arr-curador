@@ -17,6 +17,7 @@ SERIE = {"id": 1, "title": "Obra Teste", "tvdbId": 99, "year": 2024, "seriesType
 class ArrFalso(Arr):
     def __init__(self, arquivo=None, hist=()):
         super().__init__("sonarr", "http://x", "k")
+        self.ret = {"rejections": []}
         self.arq, self.hist, self.pushes, self.cmds, self.na_fila, self.cfs = arquivo, list(hist), [], [], [], []
 
     async def req(self, m, rota, corpo=None, **p):
@@ -30,7 +31,7 @@ class ArrFalso(Arr):
         if rota == "indexer": return []
         if rota == "customformat": return self.cfs
         if rota == "command": return self.cmds
-        if rota == "release/push": self.pushes.append(corpo); return [{"rejections": []}]
+        if rota == "release/push": self.pushes.append(corpo); return [self.ret]
         if rota == "parse":
             t, (s, e, _) = p["title"], leitor.numeros(p["title"])
             if not t.lower().replace(".", " ").startswith("obra teste s"): return {"title": t}
@@ -361,3 +362,11 @@ def test_caps_junta_so_o_que_todos_aceitam():
     g = gateway(lambda r: httpx.Response(200, text=caps("q,season", ' searchEngine="raw"') if r.url.host == "a" else caps("q,season,ep,tvdbid", "")))
     x = asyncio.run(g.caps("sonarr", "todos")).decode(); assert 'supportedParams="q,season"' in x and "raw" not in x
     assert "tvdbid" in asyncio.run(g.caps("sonarr", "b")).decode()
+
+
+def test_recusa_temporaria_do_arr_nao_encerra_a_vigia():
+    m, a = montar_motor(IA(ordem)); rodar(m, [DUB]); a.ret = {"rejections": ["Indexer is blocked till 12:00"], "temporarilyRejected": True}
+    for _ in range(6): m.db.x("update reenvios set proxima=0"); asyncio.run(Tarefas(m).reenviar())
+    r = m.db.um("select * from reenvios"); assert r["estado"] == "aberto" and r["retorno"].startswith("adiado")
+    a.ret = {"rejections": ["Blocklisted"]}; m.db.x("update reenvios set proxima=0"); asyncio.run(Tarefas(m).reenviar())
+    assert m.db.um("select estado from reenvios")["estado"] == "recusado"

@@ -52,7 +52,7 @@ def benc(v):
 
 def info(i):
     return benc({"length": i["tamanho"], "name": i["titulo"].replace("/", "-"), "piece length": 16777216,
-                 "pieces": hashlib.sha1(i["id"].encode()).digest(), "private": 1})
+                 "pieces": hashlib.sha1(i["id"].encode()).digest() * -(-i["tamanho"] // 16777216), "private": 1})
 
 
 def hash_de(i): return hashlib.sha1(info(i)).hexdigest()
