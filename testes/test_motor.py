@@ -565,3 +565,12 @@ def test_sem_o_perfil_do_curador_a_ia_nunca_segura_a_resposta(tradicional):
     i = {**item("Trabalho.Traduzido.S01E01.1080p.WEB-DL.DUBLADO.H.264-DDD"), "pista": SERIE["id"], "sem_anime": True}
     asyncio.run(m.processar("sonarr", "busca", [dict(i)])); assert m.llm.n == 0
     asyncio.run(m.processar("sonarr", "busca", [dict(i)], simular=True, sombra_ts=time.time())); assert m.llm.n == 1
+
+
+def test_reputacao_medida_preserva_o_que_ja_se_sabia():
+    m, a = montar_motor(); por = lambda g: {**arquivo(subs="por" if g == "WF" else "eng"), "releaseGroup": g}
+    async def obras(): return [{**SERIE, "statistics": {"episodeFileCount": 8}}]
+    async def arquivos(_): return [por("WF")] * 4 + [por("MADFSUB")] * 4 + [por("Outro")] * 4
+    a.obras, a.arquivos = obras, arquivos
+    for g, d in (("WF", {"legenda_pt": 1}), ("MADFSUB", {"legenda_pt": 1, "hardsub": True}), ("Outro", {"legenda_pt": 1})): m.db.x("insert into saber values('grupo',?,?,'inicial')", g, json.dumps(d))
+    asyncio.run(Tarefas(m).reputacao()); assert {r["nome"]: r["origem"] for r in m.db.x("select * from saber")} == {"WF": "inicial", "MADFSUB": "inicial", "Outro": "biblioteca"}

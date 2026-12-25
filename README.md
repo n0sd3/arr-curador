@@ -39,7 +39,7 @@ sudo docker compose -f docker-compose.teste.yml down
 
 ## Instalar de verdade
 
-Nada aqui foi ligado à produção. Leia a [validação](docs/VALIDACAO.md) e siga [Entrar em produção e voltar atrás](docs/ENTRADA.md): primeiro a IA só simula, depois decide uma obra por vez.
+A fase 1 (IA só simula) está ligada desde 25/12/2026. Antes de mexer, leia a [validação](docs/VALIDACAO.md) e siga [Entrar em produção e voltar atrás](docs/ENTRADA.md): primeiro a IA só simula, depois decide uma obra por vez.
 
 ## Atualizar o Sonarr/Radarr
 

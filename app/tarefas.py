@@ -95,11 +95,10 @@ class Tarefas:
                     if len(au) > 1: c[4] += 1; c[5] += bool(au & leitor.PT)
         for g, n, ap, lp, nd, dp in cont.values():
             ant = self.db.um("select * from saber where tipo='grupo' and lower(nome)=lower(?)", g)
-            if n < 4 or (ant and ant["origem"] == "manual"): continue
+            if n < 4 or ant and (ant["origem"] == "manual" or json.loads(ant["dados"]).get("hardsub")): continue  # legenda queimada no vídeo não aparece na medição
             novo = {"audio_pt": round(ap / n, 2), "legenda_pt": round(lp / n, 2), "n": n}
             if nd >= 3: novo["dual_pt"] = round(dp / nd, 2)
             if ant and ant["origem"] == "inicial" and all(novo.get(k, 1) >= .9 for k, v in json.loads(ant["dados"]).items() if k in ("audio_pt", "legenda_pt", "dual_pt") and v >= .9): continue  # a biblioteca confirma o que já se sabia
-            if ant: novo = {**json.loads(ant["dados"]), **novo} if json.loads(ant["dados"]).get("hardsub") else novo
             self.db.x("delete from saber where tipo='grupo' and lower(nome)=lower(?)", g)
             self.db.x("insert into saber values('grupo',?,?,'biblioteca')", g, json.dumps(novo))
         self.m.esquecer_saber()
