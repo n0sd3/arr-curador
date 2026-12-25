@@ -321,7 +321,7 @@ class Motor:
 
         async def ident(i):
             async with vaga:
-                try: i["ident"] = await self.identificar(app, leitor.limpar(i["titulo"]), i.get("idade_h"), time.time() + 25 if sombra_ts else meio, perfil_ia if real else None, i.get("pista"))
+                try: i["ident"] = await self.identificar(app, leitor.limpar(i["titulo"]), i.get("idade_h"), time.time() + 25 if sombra_ts else meio, (perfil_ia or -1) if real else None, i.get("pista"))
                 except Exception as e:  # noqa: BLE001 - um título ruim não pode derrubar o lote
                     log.warning("identificação falhou: %s", e)
                     if i.get("sem_anime") and not a.filme: i["omitir"] = True  # sem saber se é anime, não passa

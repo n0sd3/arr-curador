@@ -556,3 +556,12 @@ def test_simulacao_tenta_de_novo_quando_a_ia_estava_ocupada(tradicional, monkeyp
         monkeypatch.setattr(motor.asyncio, "sleep", dorme)
         await m.processar("sonarr", "rss", [item(LEG), item(DUB)]); await asyncio.gather(*m.fundo)
     asyncio.run(f()); r = m.db.x("select * from decisoes"); assert dormiu == [90] and r[-1]["fonte"] == "ia"
+
+
+def test_sem_o_perfil_do_curador_a_ia_nunca_segura_a_resposta(tradicional):
+    m, a = montar_motor(IA(lambda u: {"obra_do_torrent": "x", "mesma": True})); tudo = a.perfis
+    async def perfis(): return [p for p in await tudo() if p["name"] != PERFIL]  # produção na fase 1: o perfil nem existe
+    a.perfis = perfis; m.db.gravar("simular", False)
+    i = {**item("Trabalho.Traduzido.S01E01.1080p.WEB-DL.DUBLADO.H.264-DDD"), "pista": SERIE["id"], "sem_anime": True}
+    asyncio.run(m.processar("sonarr", "busca", [dict(i)])); assert m.llm.n == 0
+    asyncio.run(m.processar("sonarr", "busca", [dict(i)], simular=True, sombra_ts=time.time())); assert m.llm.n == 1
