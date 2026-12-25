@@ -1,6 +1,6 @@
 # Validação para produção
 
-Feita em 24/12/2026. Nada foi ligado à produção, nada foi baixado e nenhuma configuração dela mudou.
+Feita em 24/12/2026, antes de ligar: nada foi baixado e nenhuma configuração da produção mudou. **A fase 1 foi ligada em 25/12/2026**; veja o fim da página.
 
 ## Veredito
 
@@ -83,6 +83,8 @@ A causa do 502 está na fila, não no Curador, e não mexi nela.
 
 ## Erros da IA vistos com dados reais
 
+As justificativas falsas foram eliminadas em 25/12: a IA não escreve mais o motivo (veja o fim da página).
+
 | Caso | O que ela disse | Efeito |
 |---|---|---|
 | Reincarnated as a Sword S02E11 | Que o WF tem "dublagem em português". Tem legenda; o áudio é desconhecido. | Nenhum: a escolha estava certa. |
@@ -115,3 +117,21 @@ Estas correções têm testes, mas não passaram por uma terceira revisão.
 - Sonarr/Radarr de produção consultando o Curador, e um download real passando por ele.
 - Comportamento por dias seguidos: memória, crescimento do banco, aprendizado.
 - Exatidão da emulação das regras da produção em casos que dependem de fila, bloqueio ou atraso.
+
+## 25/12/2026: funções de IA melhoradas
+
+| Função | Antes | Agora |
+|---|---|---|
+| Justificativa | Texto livre da IA; duas falsas nos dados reais | A IA só ordena. O código escreve até 3 diferenças entre os fatos do 1º e do 2º, ex.: "WF venceu o arquivo atual: legenda em português sim × não" |
+| Nome brasileiro | 0 de 19 nomes reais do BJ reconhecidos | 13 de 19, usando como pista a obra que o Sonarr/Radarr pediu por código. Com a obra errada de propósito: 0 aceitos em 120. O resultado sempre vira pergunta |
+| Simulação com a GPU ocupada | A comparação daquele momento se perdia | Tenta de novo após 90 s e após 5 min |
+
+As 114 decisões reais ficaram idênticas nos dois submodos. "Origem" (From) continua sem ser reconhecido: o modelo não conhece esse título. Pedir à IA o critério que pesou também foi testado e descartado, porque ela citava o errado.
+
+## 25/12/2026: fase 1 ligada
+
+Backup de Sonarr, Radarr e Prowlarr feito antes. Submodo Híbrido, IA só simulando, nenhuma obra no perfil do Curador. Conferido em seguida:
+
+- RSS do Sonarr com 130 itens (136 antes; saem os animes vindos do BJ) e do Radarr com 33 (igual); nenhum aviso de saúde.
+- Busca interativa de um filme no BJ: 22 resultados, títulos sem marca.
+- Falta ver um download real passando por ele; o primeiro virá do uso normal.
