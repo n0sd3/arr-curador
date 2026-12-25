@@ -24,7 +24,7 @@ Indexadores consultados uma vez pelo Prowlarr e gravados; tudo o mais rodou sobr
 
 ### O modo tradicional não altera nada
 
-Cada resposta real passou pelo endpoint do Curador e o que saiu foi comparado item a item com o que entrou (28 consultas e 373 itens na busca automática, em que o Nyaa fica fora; 31 consultas e 537 itens na interativa). Medido no código final.
+Cada resposta real passou pelo endpoint do Curador e o que saiu foi comparado item a item com o que entrou (28 consultas e 373 itens na busca automática, em que o Nyaa fica fora; 31 consultas e 537 itens na interativa). Refeito em 25/12, já com as melhorias da IA: mesmos resultados.
 
 | Situação | Itens alterados ou fora de ordem | Omitidos | Tempo máximo por consulta |
 |---|---|---|---|
@@ -137,3 +137,4 @@ Backup de Sonarr, Radarr e Prowlarr feito antes. Submodo Híbrido, IA só simula
 - RSS do Sonarr com 130 itens (136 antes; saem os animes vindos do BJ) e do Radarr com 33 (igual); nenhum aviso de saúde.
 - Busca interativa de um filme no BJ: 22 resultados, títulos sem marca.
 - Falta ver um download real passando por ele; o primeiro virá do uso normal.
+- Corrigido logo após ligar: sem o perfil do Curador criado, a IA podia segurar por até 22 s uma busca no BJ com nome brasileiro. Agora ela nunca roda antes da resposta na fase 1.
