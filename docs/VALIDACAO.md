@@ -125,8 +125,10 @@ Estas correções têm testes, mas não passaram por uma terceira revisão.
 | Justificativa | Texto livre da IA; duas falsas nos dados reais | A IA só ordena. O código escreve até 3 diferenças entre os fatos do 1º e do 2º, ex.: "WF venceu o arquivo atual: legenda em português sim × não" |
 | Nome brasileiro | 0 de 19 nomes reais do BJ reconhecidos | 13 de 19, usando como pista a obra que o Sonarr/Radarr pediu por código. Com a obra errada de propósito: 0 aceitos em 120. O resultado sempre vira pergunta |
 | Simulação com a GPU ocupada | A comparação daquele momento se perdia | Tenta de novo após 90 s e após 5 min |
+| Fama do grupo | Medida na biblioteca, valia como português confirmado | Vale só como "provável", que vira pergunta. Caso real: um episódio do ToonsHub dado como legendado, quando o nekoBT mostra versão do mesmo grupo sem português |
+| Pedido específico | Dependia da frase livre | A IA anota o pedido antes de ordenar. Sem isso ela ignorou "versão do diretor" num dos casos simulados |
 
-As 114 decisões reais ficaram idênticas nos dois submodos. "Origem" (From) continua sem ser reconhecido: o modelo não conhece esse título. Pedir à IA o critério que pesou também foi testado e descartado, porque ela citava o errado.
+Nas 114 decisões reais só Dorohedoro S02E01 mudou, e agora coincide com a escolha da produção. Nos 47 casos simulados: 46 certos e 1 pergunta correta, nenhum errado; ponta a ponta 12 de 12. "Origem" (From) continua sem ser reconhecido: o modelo não conhece esse título. Pedir à IA o critério que pesou também foi testado e descartado, porque ela citava o errado.
 
 ## 25/12/2026: fase 1 ligada
 
