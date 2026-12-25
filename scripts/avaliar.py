@@ -17,6 +17,7 @@ from app.torznab import Gateway
 from scripts.real import BASE, arrs
 
 IDX = [{"nome": "nekoBT", "url": "http://nekobt/api"}, {"nome": "BJ-Share", "url": "http://bj-share/api", "sem_anime": True}, {"nome": "Nyaa", "url": "http://nyaa/api", "so_manual": True}]
+MODO = os.environ.get("MODO") or "ia"
 PRIO = {"nekoBT": 1, "BJ-Share": 2, "Nyaa": 25}
 
 
@@ -91,7 +92,7 @@ async def main():
         its = await g.buscar(app, x["indexador"], x["params"], automatico=auto); n0, t0 = m.llm.uso["chamadas"], time.time()
         r0 = ar.n["rede"]; m.db.gravar("prazo_s", 300)
         for tent in range(6):  # GPU ocupada: alvo decidido pela reserva não mede a IA; repete até ela responder
-            ds = await m.processar(app, "rss" if rss else "busca", its, simular=True, forcar="ia")
+            ds = await m.processar(app, "rss" if rss else "busca", its, simular=True, forcar=MODO)
             if tent == 0: dt, frias = time.time() - t0, sum(d["fonte"].startswith("reserva") for d in ds)
             if not any(d["fonte"].startswith("reserva") for d in ds): break
             m.llm.pausa_ate = 0; await asyncio.sleep(20)

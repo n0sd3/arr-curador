@@ -33,7 +33,7 @@ Reserve 20 minutos sem downloads importantes em andamento.
    ```
 
    Abra `http://<ip-do-servidor>:8700`. Em Ajustes, Sonarr e Radarr devem aparecer sem erro.
-4. **Preferências.** Escreva a geral e a de anime. Sem elas a simulação não vale nada. Não clique em "Criar perfil" nem passe obra para o Curador nesta fase.
+4. **Preferências e submodo.** Escreva a preferência geral e a de anime; sem elas a simulação não vale nada. Em Ajustes, escolha o submodo **Híbrido**, para a simulação medir o que você ligaria depois. Não clique em "Criar perfil" nem passe obra para o Curador nesta fase.
 5. **Prowlarr → Settings → Apps.** Em Sonarr e em Radarr, troque *Sync Level* de *Full Sync* para *Add and Remove Only*. Faça isto antes do passo 6.
 6. **Sonarr → Settings → Indexers.** Para cada linha: desligue os três botões da entrada antiga (RSS, automática, interativa) e **depois** crie a nova, tipo *Torznab*. Não apague a antiga. Chave: a `CURADOR_CHAVE_TORZNAB`. O botão Test faz uma consulta real por site.
 
@@ -55,7 +55,7 @@ Indexador novo no Prowlarr continuará sendo criado direto no Sonarr/Radarr. Se 
 ## Desfazer a fase 1
 
 1. No Sonarr e no Radarr, apague as três entradas "Curador".
-2. No Prowlarr, volte *Sync Level* para *Full Sync* nos dois apps e clique em **Sync App Indexers**. Isso religa as entradas antigas com os valores de antes; a etiqueta do BJ é mantida.
+2. No Prowlarr, volte *Sync Level* para *Full Sync* nos dois apps e clique em **Sync App Indexers**. Isso religa as entradas antigas com os valores de antes. As prioridades 1, 2 e 25 vêm do Prowlarr e a etiqueta do BJ é mantida.
 3. Confira na lista de indexadores: nekoBT e BJ com os três botões ligados, Nyaa só com o interativo, BJ com a etiqueta `bj-share`.
 4. Desligue o Curador:
 
@@ -69,7 +69,7 @@ Nada mais muda no Sonarr/Radarr na fase 1: nem perfis, nem Custom Formats, nem o
 
 Só depois de cumprir as condições da [validação](VALIDACAO.md).
 
-1. Em Ajustes, clique em **Criar perfil** no app, escolha o perfil tradicional e o submodo **Híbrido**. No híbrido o seu perfil continua barrando o que barra hoje.
+1. Em Ajustes, clique em **Criar perfil** no app, escolha o perfil tradicional e confirme o submodo **Híbrido**. No híbrido o seu perfil continua barrando o que barra hoje.
 2. Passe **uma** série para o Curador. Acompanhe por alguns downloads e só então passe outras.
 3. Obra nova pedida no Seerr continua no perfil antigo, ou seja, no modo tradicional.
 

@@ -136,7 +136,7 @@ class Tarefas:
                     fim = all(i.get("ident") for i in itens) and not any(c["estado"] == "esperando" for x in decs for c in x["candidatos"])
                     self.db.x("update reenvios set proxima=?, estado=?, retorno=? where id=?", time.time() + 600, "cancelado" if fim else "aberto", "não vale mais" if fim else "aguardando a IA", r["id"]); continue
                 i = next(i for i in itens if i["titulo"] == venc["titulo"])
-                rel = {"title": i["saida"], "downloadUrl": i["link"], "protocol": i.get("protocolo") or "torrent", "publishDate": i["pub"], "size": i["tamanho"], "seeders": i["seeders"]}
+                rel = {"title": i["saida"], "downloadUrl": i["link"], "protocol": i.get("protocolo") or "torrent", "publishDate": i["pub"], "size": i["tamanho"], "seeders": i["seeders"], "item": i}
                 ret = await self.empurrar(a, rel)
             except Exception as e: ret = f"erro: {str(e)[:200]}"  # noqa: BLE001
             if ret.startswith("adiado"):
@@ -148,7 +148,12 @@ class Tarefas:
     async def empurrar(self, a, rel):
         """release/push passa por todas as verificações do *arr (fila, blocklist, espaço, delay)."""
         corpo = {k: v for k, v in rel.items() if k in ("title", "downloadUrl", "protocol", "publishDate", "size", "seeders")}
-        idx = next((i for i in await a.get("indexer") if any("/torznab/" in str(f.get("value")) for f in i["fields"] if f["name"] == "baseUrl")), None)
+        site, todas = ((rel.get("item") or {}).get("indexador") or "").lower().replace(" ", "-"), []
+        for i in await a.get("indexer"):
+            url = next((str(f.get("value")) for f in i["fields"] if f["name"] == "baseUrl"), "")
+            if "/torznab/" in url: todas.append((i, url.rstrip("/").rsplit("/", 1)[1].split(",")))
+        # com uma entrada por site, etiqueta, seed e bloqueio são os do site de onde o release veio
+        idx = next((i for i, q in todas if site in q), None) or next((i for i, q in todas if "todos" in q), None)
         if idx: corpo["indexerId"] = idx["id"]
         r = (await a.push(corpo) or [{}])[0]
         if r.get("rejections") and r.get("temporarilyRejected"): return "adiado: " + "; ".join(r["rejections"])[:300]  # ex.: indexador bloqueado após 429

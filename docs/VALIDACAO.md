@@ -13,8 +13,8 @@ Feita em 24/12/2026. Nada foi ligado à produção, nada foi baixado e nenhuma c
 
 **O que falta para a fase 2:**
 
-1. **Decidir sobre 4K.** O texto das preferências diz "1080p ou 4K", mas os seus perfis só aceitam 720p e 1080p. A IA segue o texto: em 9 de 90 alvos escolheu 4K, com até 62 GB por temporada.
-2. **Duas semanas de simulação com o uso de verdade**, olhando as divergências. Os dados reais desta validação cobrem um dia.
+1. **Duas semanas de simulação com o uso de verdade**, em submodo Híbrido, olhando as divergências. Os dados reais desta validação cobrem um dia.
+2. **Usar o Híbrido, ou decidir sobre 4K.** O texto das preferências diz "1080p ou 4K", mas os seus perfis só aceitam 720p e 1080p. No modo IA puro ela segue o texto e escolheu 4K em 9 de 90 alvos, com até 62 GB por temporada. No Híbrido o perfil barra, e foram zero.
 3. **Saber da espera de 30 minutos.** Hoje um release dublado (nota acima de 1000) pula o atraso configurado no Sonarr/Radarr. A nota do Curador vai no máximo a 991, então ele esperaria os 30 minutos.
 4. **Aceitar que a justificativa da IA pode estar errada** (veja abaixo). A escolha dela só alcança releases que já passaram nas regras.
 
@@ -24,12 +24,13 @@ Indexadores consultados uma vez pelo Prowlarr e gravados; tudo o mais rodou sobr
 
 ### O modo tradicional não altera nada
 
-Cada resposta real passou pelo endpoint do Curador e o que saiu foi comparado item a item com o que entrou (28 consultas, 362 itens; o Nyaa fica fora por ser só manual).
+Cada resposta real passou pelo endpoint do Curador e o que saiu foi comparado item a item com o que entrou (28 consultas e 373 itens na busca automática, em que o Nyaa fica fora; 31 consultas e 537 itens na interativa). Medido no código final.
 
 | Situação | Itens alterados ou fora de ordem | Omitidos | Tempo máximo por consulta |
 |---|---|---|---|
 | IA normal, ocupada ou fora do ar | 0 | 6 (anime vindo do BJ, de propósito) | 0,2 s |
 | Sonarr falhando ao ler nomes | 0 | 83 (só do BJ: sem saber se é anime, não passa) | 0,04 s |
+| Busca interativa, com o Nyaa | 0 | 6 (idem) | 0,2 s |
 | Uma obra no Curador e leitura de nomes a 20 s cada | 0 | 32 (idem) | 80 s, abaixo do corte de 100 s do Sonarr |
 
 Nessas medições a IA era falsa, para forçar cada situação. As consultas ao indexador continuam uma para uma, ou menos, por causa do cache.
@@ -38,7 +39,7 @@ Nessas medições a IA era falsa, para forçar cada situação. As consultas ao 
 
 1.240 nomes de releases que você já baixou, com a resposta certa conhecida:
 
-- **0 obras erradas e 0 episódios errados.**
+- **0 obras erradas e 0 episódios errados.** Leia com cuidado: o gabarito vem do próprio Sonarr/Radarr, e quase todos foram reconhecidos pelo leitor deles. Só 33 títulos testaram a leitura do Curador: 17 certos e 16 perguntas.
 - 1.188 certos, 16 virariam pergunta (Devil May Cry sem o ano) e 36 não foram reconhecidos. O Sonarr/Radarr também não os reconhece.
 - 3 segundos sem cache, 0,3 com cache.
 
@@ -46,14 +47,16 @@ Nessas medições a IA era falsa, para forçar cada situação. As consultas ao 
 
 O lado "produção" é uma emulação feita com o `/parse`, o perfil e os arquivos reais, porque `GET /release` estava proibido. Ela não conhece fila, bloqueios nem "já importado".
 
-| 90 alvos distintos | Quantos |
-|---|---|
-| Mesma resposta (20 com download, 40 sem nada a baixar) | 60 |
-| IA lê um título que o Sonarr não reconhece (WF com `(S02E11)`) e troca arquivo sem português por legendado | 11 |
-| IA escolhe 4K, que o perfil proíbe | 9 |
-| IA mantém o arquivo; a produção trocaria por outra versão sem censura | 5 |
-| Escolhas diferentes, ambas aceitas | 3 |
-| Emulação aceita, mas o release já tinha sido baixado | 2 |
+| 90 alvos distintos | Modo IA | Híbrido |
+|---|---|---|
+| Mesma resposta, com download | 20 | 25 |
+| Mesma resposta, nada a baixar | 40 | 40 |
+| Curador lê um título que o Sonarr/Radarr não reconhece: 11 episódios do WF com `(S02E11)`, que trocam arquivo sem português por legendado, e, no Híbrido, 1 filme | 11 | 12 |
+| Escolhe 4K, que o perfil proíbe | 9 | 0 |
+| Mantém o arquivo; a produção trocaria por outra versão sem censura | 5 | 5 |
+| Escolhas diferentes, ambas aceitas | 3 | 4 |
+| Troca temporada dublada de 720p por 1080p; a produção mantém (Landman) | 0 | 2 |
+| Emulação aceita, mas o release já tinha sido baixado | 2 | 2 |
 
 Casos pedidos: etiquetas `{Tags: ...}`, WF com `(S02E11)`, filme com várias versões, item sem português (14 candidatos viraram pergunta), temporada completa e legendado para dublado (Clevatess, igual à produção) foram cobertos. **Nomes brasileiros do BJ foram cobertos com resultado ruim nos dois lados:** "Origem S02" (From) e "Harry Potter e a Câmera Secreta" não são reconhecidos nem pelo Curador nem pelo Sonarr. Não causa erro; só se perde a opção, como hoje.
 
@@ -76,7 +79,7 @@ A causa do 502 está na fila, não no Curador, e não mexi nela.
 
 - **Entrada e reversão:** Prowlarr descartável em *Full Sync*, Sonarr e Radarr de teste (no Radarr, só BJ e Nyaa, porque o nekoBT simulado não tem filmes). O *Full Sync* religa o que foi desligado; em *Add and Remove Only* a ligação resiste; a volta ficou idêntica ao começo.
 - **Instalação** pelo `docker-compose.yml` final, em rede do host, apontada para o teste: 43 MB de memória.
-- **Comparação e ponta a ponta** com indexadores e downloads simulados, repetidas com o código final: os 47 casos iguais aos de antes, 12 de 12 na ponta a ponta. Detalhes no [RELATORIO](RELATORIO.md).
+- **Comparação e ponta a ponta** com indexadores e downloads simulados, repetidas depois das correções: os 47 casos iguais aos de antes e 12 de 12 na ponta a ponta. A ponta a ponta foi refeita no código final; a comparação, não, porque as duas últimas mudanças só afetam o reenvio e a simulação. Detalhes no [RELATORIO](RELATORIO.md).
 
 ## Erros da IA vistos com dados reais
 
@@ -101,6 +104,8 @@ Achados só pelos dados reais, também corrigidos:
 - etiqueta `ptpt` do nekoBT lida como "sem português";
 - o Sonarr recusava criar a entrada do Nyaa;
 - anime cadastrado como série comum (5 na biblioteca);
+- com uma entrada por site, um reenvio do BJ sairia em nome do nekoBT (só na fase 2);
+- a simulação media o modo IA, e não o submodo escolhido;
 - as instruções antigas mandavam desligar as entradas diretas sem tratar o *Full Sync*, o que duplicaria as buscas no BJ.
 
 Estas correções têm testes, mas não passaram por uma terceira revisão.

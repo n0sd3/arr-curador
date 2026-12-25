@@ -230,8 +230,8 @@ class Motor:
         """Nota do perfil tradicional para o mesmo título, com os Custom Formats que o próprio *arr calculou."""
         perfis = {p["id"]: p for p in await a.perfis()}
         antigo = self.db.um("select perfil from perfis_antigos where app=? and obra=?", a.app, obra["id"])
-        p = perfis.get(antigo["perfil"]) if antigo else perfis.get(self.opcao("perfil_tradicional").get(a.app))
-        p = p or (perfis.get(obra["qualityProfileId"]) if perfis.get(obra["qualityProfileId"], {}).get("name") != PERFIL else None)
+        p = perfis.get(obra["qualityProfileId"])  # fora do Curador, vale o perfil em que a obra está agora
+        if not p or p["name"] == PERFIL: p = perfis.get(antigo["perfil"]) if antigo else perfis.get(self.opcao("perfil_tradicional").get(a.app))
         if not p: return None
         if ident.get("trad_cego") and corrigido and ident["canonico"]:  # híbrido: o perfil tradicional avalia o título já corrigido
             r = await a.parse(ident["canonico"])
@@ -290,7 +290,7 @@ class Motor:
         decisoes = []
         for (oid, temp, eps), (o, lista) in sorted(grupos.items(), key=lambda g: -len(g[1][1])):
             assumido = o["qualityProfileId"] == perfil_ia and perfil_ia is not None
-            modo = forcar or (self.opcao("submodo") if assumido else "tradicional")
+            modo = forcar or (self.opcao("submodo") if assumido or sombra_ts else "tradicional")  # a simulação mede o submodo que seria ligado
             if modo == "tradicional" and real or sombra_ts and (assumido or not o.get("monitored", True)): continue
             try: d = await self.decidir(a, o, temp, list(eps), lista, origem, modo, time.time() + 300 if sombra_ts else limite, simulada=simular, ts=sombra_ts)
             except Exception:  # noqa: BLE001 - uma obra com problema não pode parar as outras

@@ -18,7 +18,7 @@ class ArrFalso(Arr):
     def __init__(self, arquivo=None, hist=()):
         super().__init__("sonarr", "http://x", "k")
         self.ret = {"rejections": []}
-        self.arq, self.hist, self.pushes, self.cmds, self.na_fila, self.cfs = arquivo, list(hist), [], [], [], []
+        self.arq, self.hist, self.pushes, self.cmds, self.na_fila, self.cfs, self.idx = arquivo, list(hist), [], [], [], [], []
 
     async def req(self, m, rota, corpo=None, **p):
         if rota == "series": return [SERIE]
@@ -28,7 +28,7 @@ class ArrFalso(Arr):
         if rota == "episodefile": return [self.arq] if self.arq else []
         if rota.startswith("history"): return self.hist
         if rota == "queue": return {"records": self.na_fila}
-        if rota == "indexer": return []
+        if rota == "indexer": return self.idx
         if rota == "customformat": return self.cfs
         if rota == "command": return self.cmds
         if rota == "release/push": self.pushes.append(corpo); return [self.ret]
@@ -513,3 +513,18 @@ def test_download_que_nunca_chegou_pode_ser_tentado_de_novo():
     assert v(pego("2026-02-01T00:00:00Z"), pego("2026-03-01T00:00:00Z", "b")) is None
     assert v(pego(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))) is None
     assert v(pego("2026-02-01T00:00:00Z"), arq={**velho, "dateAdded": "2026-02-02T00:00:00Z"}) is None
+
+
+def test_reenvio_e_aprovacao_usam_a_entrada_do_site_de_origem():
+    ent = lambda n, q: {"id": n, "fields": [{"name": "baseUrl", "value": f"http://localhost:8700/torznab/sonarr/{q}"}]}
+    m, a = montar_motor(IA(ordem)); a.idx = [{"id": 1, "fields": [{"name": "baseUrl", "value": "http://localhost:9696/5/"}]}, ent(2, "nekobt"), ent(3, "bj-share"), ent(4, "nyaa")]
+    rodar(m, [(DUB, 2, 20, "BJ-Share")]); m.db.x("update reenvios set proxima=0"); asyncio.run(Tarefas(m).reenviar()); assert a.pushes[-1]["indexerId"] == 3
+    m, b = montar_motor(IA(ordem)); b.idx = a.idx; pref(m, "global", ("audio_ou_legenda_pt", "sim", "perguntar"))
+    rodar(m, [(EN, 2, 20, "BJ-Share")]); assert asyncio.run(Tarefas(m).aprovar(1)) == "enviado" and b.pushes[-1]["indexerId"] == 3 and "item" not in b.pushes[-1]
+    b.idx = [ent(9, "todos")]; asyncio.run(Tarefas(m).empurrar(b, {"title": "x", "item": {"indexador": "nekoBT"}})); assert b.pushes[-1]["indexerId"] == 9
+
+
+def test_simulacao_hibrida_respeita_o_perfil_da_propria_obra(tradicional):
+    m, _ = montar_motor(IA(ordem)); m.db.gravar("submodo", "hibrido"); m.db.gravar("perfil_tradicional", {"sonarr": 7})
+    async def f(): await m.processar("sonarr", "rss", [item(LEG), item(DUB)]); await asyncio.gather(*m.fundo)
+    asyncio.run(f()); r = m.db.um("select * from decisoes"); assert r["simulada"] == 1 and r["modo"] == "hibrido" and r["vencedor"] == LEG  # DUB não atinge o mínimo do perfil 6
