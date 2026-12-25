@@ -264,7 +264,7 @@ def test_download_em_andamento_conta_como_atual():
 
 
 def test_obra_recem_adicionada_e_vista_na_primeira_busca():
-    m, a = montar_motor(IA(ordem)); a._mem["obras"] = (time.time() + 40, [])
+    m, a = montar_motor(IA(ordem)); a._mem["obras"] = (time.time() + 1, [])
     d, _ = rodar(m, [DUB]); assert d and d[0]["vencedor"] == DUB
 
 
@@ -370,3 +370,14 @@ def test_recusa_temporaria_do_arr_nao_encerra_a_vigia():
     r = m.db.um("select * from reenvios"); assert r["estado"] == "aberto" and r["retorno"].startswith("adiado")
     a.ret = {"rejections": ["Blocklisted"]}; m.db.x("update reenvios set proxima=0"); asyncio.run(Tarefas(m).reenviar())
     assert m.db.um("select estado from reenvios")["estado"] == "recusado"
+
+
+def test_nao_guardado_antes_de_a_obra_existir_nao_vale_depois(monkeypatch):
+    m, a = montar_motor(IA(ordem)); orig = a.req; existe = []
+    async def req(me, rota, corpo=None, **p):
+        if rota == "series": return [SERIE] if existe else []
+        if rota == "parse" and not existe: return {"title": p["title"]}
+        return await orig(me, rota, corpo, **p)
+    a.req = req; d, _ = rodar(m, [DUB]); assert d == []  # visto no RSS antes de a pessoa adicionar a série
+    existe.append(1); agora = time.time(); monkeypatch.setattr(time, "time", lambda: agora + 6)  # 6 s depois
+    d, _ = rodar(m, [DUB]); assert d and d[0]["vencedor"] == DUB

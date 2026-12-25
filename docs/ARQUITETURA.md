@@ -81,7 +81,7 @@ Se a IA cair, a reserva é configurável: nota das regras (padrão), ordem do pe
 - O Sonarr não diz ao indexador se a busca é automática ou interativa. O Curador deduz pela lista de comandos em execução. Se uma busca automática rodar ao mesmo tempo que você abre a interativa, ela é tratada como automática: indexadores "só manual" somem da tela e o escolhido pode ser baixado pela vigia.
 - `/todos` anuncia só os parâmetros que todos os indexadores aceitam. Com nekoBT e BJ-Share juntos, a busca por TVDB se perde. Por isso o README sugere o nekoBT em entrada própria. Em entradas separadas, a IA compara os releases de cada entrada; entre elas vale a nota, que é absoluta.
 - Um só indexador "Curador" no Sonarr perde as regras de seed por indexador. Se precisar delas, crie uma entrada por indexador: `http://<endereço>:8700/torznab/sonarr/<nome-do-indexador>`.
-- Um pacote cujos arquivos internos usam outra temporada (ex.: "Qwaser II" com arquivos `S01E..`) pode exigir import manual.
+- **Baixar não garante importar.** Se a pasta do torrent traz outra numeração (ex.: "The Qwaser of Stigmata II S01", que é a temporada 2), o Curador acerta a temporada e o Sonarr baixa, mas bloqueia o import e pede import manual. Visto no ambiente de teste.
 - Enquanto a IA está fora, um título que só ela conseguiria identificar é ignorado naquela busca.
 - Proibição de fonte (ex.: "nunca WEBRip") não barra título que omite a fonte.
 - Busca de temporada de anime é lenta no próprio Sonarr, que consulta episódio por episódio.

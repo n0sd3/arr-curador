@@ -21,7 +21,7 @@ Roteiro de 5 minutos:
 
 1. **Preferências:** veja como o seu texto virou restrições e pesos. Mude algo e clique em **Ver como a IA entende**.
 2. **Ajustes → Obras → Testar sem baixar:** escolha uma obra e compare a IA com o motor tradicional.
-3. **Sonarr de teste:** abra um episódio e use a busca automática. O "download" é um vídeo sintético com as faixas de áudio que o release diz ter.
+3. **Sonarr de teste:** abra Landman, temporada 1, episódio 5, e clique na busca automática (lupa). No Radarr, use The Cat in the Hat. Os dois ficam sem monitoramento para o RSS não baixar antes de você; as outras obras se preenchem sozinhas em até 1 hora. "The Qwaser of Stigmata II" fica na fila pedindo import manual: é um limite conhecido, descrito na arquitetura. O "download" é um vídeo sintético com as faixas de áudio que o release diz ter.
 4. **Decisões:** abra a decisão e veja candidatos, recusados e motivos. Se discordar, aponte o melhor; vira lição.
 5. **Conversa:** escreva, por exemplo, "nesta série aceito 720p". Ele propõe, você aplica.
 
@@ -41,12 +41,18 @@ sudo docker compose -f docker-compose.teste.yml down
 
 Nada aqui foi ligado à produção. Comece no modo tradicional: a IA só simula e o seu Sonarr continua decidindo.
 
-1. Copie `.env.exemplo` para `.env.real` e `config/curador.exemplo.toml` para `config/curador.toml`, e preencha. Marque `sem_anime` no BJ-Share e `so_manual` no Nyaa.
-2. Suba:
+1. Copie `.env.exemplo` para `.env.real` e `config/curador.exemplo.toml` para `config/curador.toml`, e preencha. Confira o ID de cada indexador no Prowlarr: `sem_anime` precisa cair no BJ-Share e `so_manual` no Nyaa.
+2. Crie a pasta de dados com o dono certo (o Curador roda como usuário 1000) e suba:
+
+```bash
+mkdir -p dados && sudo chown 1000:1000 dados
+```
 
 ```bash
 sudo docker compose up -d --build
 ```
+
+   Abra `http://<ip>:8700`. Em Ajustes, os dois apps devem aparecer sem erro.
 
 3. Em **Ajustes**, clique em **Criar perfil**. Isso cria 20 Custom Formats e o perfil "Curador (IA)"; os seus não são tocados. Escolha também o perfil tradicional.
 4. No Sonarr/Radarr, crie os indexadores **Torznab** do Curador, com a chave `CURADOR_CHAVE_TORZNAB`:

@@ -57,5 +57,9 @@ async def main():
         print(a.app, "perfis: IA", ia, "tradicional", trad)
     for e, t in json.load(open("scripts/prefs_usuario.json")).items():
         (await cur.post("preferencias", json={"escopo": e, "nome": {"global": "Tudo"}.get(e, "Animes"), "texto": t})).raise_for_status()
+    for a, chave, alvo in ((s, "tvdbId", 397424), (r, "tmdbId", 10588)) if "sem-rss" not in sys.argv else ():  # fora do RSS, para a pessoa experimentar a busca
+        rota = "movie" if a.filme else "series"
+        o = next(o for o in await a.get(rota) if o[chave] == alvo)
+        await a.req("PUT", f"{rota}/{o['id']}", {**o, "monitored": False})
 
 asyncio.run(main())

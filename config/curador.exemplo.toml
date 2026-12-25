@@ -5,9 +5,12 @@ chave_torznab = "env:CURADOR_CHAVE_TORZNAB"
 
 # Provedores em cascata: o primeiro que responder vale.
 [[llm]]
-url = "http://host.docker.internal:11434/v1"   # Ollama; também aceita llama-server e APIs compatíveis com OpenAI
-modelo = "nome-do-modelo"
+# Este é o modelo local medido no relatório. Ollama direto: porta 11434. Também aceita llama-server e APIs compatíveis com OpenAI.
+url = "http://host.docker.internal:11440/v1"
+modelo = "bonsai-2:27b"
 raciocinio = "none"
+cabecalhos_fundo = { x-queue-lane = "background" }
+cabecalhos_chat = { x-queue-lane = "chat" }
 # chave = "env:MINHA_CHAVE"                    # só para API paga; os títulos dos releases saem do servidor
 
 [sonarr]
@@ -18,20 +21,23 @@ chave = "env:SONARR_CHAVE"
 url = "http://host.docker.internal:7878"
 chave = "env:RADARR_CHAVE"
 
-# Um bloco por indexador. No Prowlarr, a URL é http://host:9696/<id do indexador>/api
+# Um bloco por indexador: http://<endereço>:9696/<id do indexador no Prowlarr>/api
+# CONFIRA O ID (Prowlarr > Indexers > clique no indexador): trocado, sem_anime e so_manual valem para o site errado.
+# TROQUE IP-DO-SERVIDOR pelo IP da rede local. O Prowlarr monta os links de download com este endereço, e quem baixa
+# é o Sonarr/Radarr: com um nome que só o Curador conhece, a busca funciona e o download falha.
 [[indexador]]
 nome = "nekoBT"
-url = "http://host.docker.internal:9696/1/api"
+url = "http://IP-DO-SERVIDOR:9696/1/api"
 chave = "env:PROWLARR_CHAVE"
 
 [[indexador]]
 nome = "BJ-Share"
-url = "http://host.docker.internal:9696/2/api"
+url = "http://IP-DO-SERVIDOR:9696/5/api"
 chave = "env:PROWLARR_CHAVE"
 sem_anime = true      # nunca consultado para anime
 
 [[indexador]]
 nome = "Nyaa"
-url = "http://host.docker.internal:9696/3/api"
+url = "http://IP-DO-SERVIDOR:9696/7/api"
 chave = "env:PROWLARR_CHAVE"
 so_manual = true      # só na busca interativa

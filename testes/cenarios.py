@@ -147,5 +147,7 @@ def itens():
     saida = []
     for c in C:
         for i in c["itens"] + ([{**c["previo"], "oculto": not c.get("repete")}] if c.get("previo") else []):
-            saida.append({**i, "aliases": NOMES[c["obra"]] + ["the"] + ([f"S{c['s']:02d}" + (f"E{c['e']:02d}" if c["e"] else "")] if c.get("s") else []), "tipo": "filme" if c["app"] == "radarr" else "serie", "s": c.get("s"), "e": [c["e"]] if c.get("e") else None, "idade_h": 30 + len(saida)})
+            saida.append({**i, "aliases": NOMES[c["obra"]] + ["the"] + ([f"S{c['s']:02d}" + (f"E{c['e']:02d}" if c["e"] else "")] if c.get("s") else []), "tipo": "filme" if c["app"] == "radarr" else "serie", "s": c.get("s"), "e": [c["e"]] if c.get("e") else None, "idade_h": 30 + len(saida),
+                          # pacote de temporada: um arquivo por episódio, senão o Sonarr não importa
+                          **({"arquivos": [f"{NOMES[c['obra']][0]} S{c['s']:02d}E{n:02d} 1080p WEB-DL.mkv" for n in range(1, {440193: 9, 401003: 11}.get(c["obra"], 13))]} if c.get("s") and not c.get("e") else {})})
     return saida

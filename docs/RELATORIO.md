@@ -6,18 +6,18 @@ Os dois lados rodaram no Sonarr e no Radarr de teste de verdade, com os mesmos r
 
 | Grupo | Casos | Tradicional: certo / aceitável / nada / errado | Curador com IA | Curador sem a IA no fim (só regras) |
 |---|---|---|---|---|
-| Inéditos (escritos antes das correções; resultado da primeira vez que rodaram, na rodada 2) | 15 | 8 / 1 / 2 / **4** | **15** / 0 / 0 / 0 | 9 / 1 / 0 / **5** |
 | Rodada 1, antes de qualquer ajuste | 26 | 20 / 4 / 2 / 0 | 23 / 1 / 1 / **1** | 25 / 0 / 1 / 0 |
+| Segundo lote (escrito antes das correções, que miraram parte deles; primeira vez que rodou) | 15 | 8 / 1 / 2 / **4** | **15** / 0 / 0 / 0 | 9 / 1 / 0 / **5** |
 | Mesmos 26, depois das correções | 26 | 20 / 4 / 2 / 0 | 25 / 1 / 0 / 0 | 26 / 0 / 0 / 0 |
 | Casos difíceis usados para desenhar o motor | 6 | 0 / 0 / 5 / 1 | 5, e 1 virou pergunta | 5, e 1 virou pergunta |
 
 - **certo**: o que a preferência pede. **aceitável**: defensável, não ideal. **nada**: havia opção boa e nada foi escolhido. **errado**: escolheu contra a preferência.
-- A linha que melhor estima o uso real é a segunda: motor sem ajuste em casos novos. A primeira é boa, mas são só 15 casos.
+- **A estimativa limpa é a primeira linha:** motor sem ajuste em casos novos. O segundo lote é otimista; veja os vieses.
 
 ## O que isso quer dizer
 
 - **Onde o Curador ganha com folga:** nomes que o Sonarr não reconhece (nomes brasileiros, "II S01", "T02E04", título sem ano), instrução escondida no nome e pedidos em texto.
-- **Onde a IA em si faz diferença:** pedidos que nenhum peso expressa. "Quero a versão estendida", "evite o grupo RK", "prefiro a versão do diretor" e uma lição sua somam 4 dos 15 casos inéditos; tradicional e regras erraram os 4. No motor antigo, cada um exigiria um Custom Format novo.
+- **Onde a IA em si faz diferença:** pedidos que nenhum peso expressa. "Quero a versão estendida", "evite o grupo RK", "prefiro a versão do diretor" e uma lição sua somam 4 dos 15 casos do segundo lote; tradicional e regras erraram os 4. No motor antigo, cada um exigiria um Custom Format novo.
 - **Onde a IA não ajuda:** no pedido comum (dublado, HEVC, 1080p), as regras derivadas do seu texto acertam igual ou melhor. Nos 26 casos, a IA final ficou abaixo do gabarito em 1 e nunca acima.
 - **Onde o tradicional já era bom:** 20 de 26. O seu perfil atual é bem ajustado.
 
@@ -58,6 +58,10 @@ Doze verificações, todas passaram na última execução (`scripts/ponta.py`):
 
 A primeira execução achou dois defeitos, já corrigidos: o torrent falso era inválido para o Radarr, e uma recusa temporária do Radarr encerrava a vigia.
 
+Na conferência final do ambiente apareceu mais um defeito, também corrigido: a primeira busca de uma obra recém-adicionada podia não baixar nada, porque o Curador ainda guardava "não é da biblioteca" para aquele título.
+
+**Limite confirmado:** o pacote "The Qwaser of Stigmata II S01" é baixado para a temporada certa, mas o Sonarr bloqueia o import por causa do nome da pasta. Na comparação ele conta como "certo", porque ali só se mede a escolha.
+
 Na interface, testei no navegador (tela de celular): as seis abas, a conversa com proposta aplicada, a simulação e a correção de uma decisão, sem erros no console.
 
 ## Revisão de código
@@ -67,7 +71,8 @@ O Codex estava sem cota até 26/12, então a revisão foi feita por um subagente
 ## Vieses desta medição
 
 - Eu escrevi os cenários, o gabarito e os pesos. Outra pessoa poderia julgar alguns casos de outro jeito.
-- Quatro dos 15 inéditos testam pedidos em texto, terreno favorável à IA.
+- O segundo lote não é cego. Escrevi os casos antes das correções, e parte das correções mirou o que eles testam: numeração `T02E04`, ordem escondida em português (`injecao-pt`), release sem seeders (`troca-morta`), tamanho em palavras (`av1-magro`) e prioridade a pedidos específicos (os quatro de texto e lição).
+- Quatro dos 15 testam pedidos em texto, terreno favorável à IA.
 - Usei o perfil 6 para tudo; na produção, algumas séries usam o 7.
 - A reputação inicial dos grupos veio do seu histórico.
 - A coluna "só regras" é a nota calculada pelo Curador, não uma terceira busca.
