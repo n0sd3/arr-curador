@@ -1,6 +1,6 @@
 """Tarefas de fundo: aprender com o histórico, reputação de grupos, reenvio de grab que falhou."""
 import json, logging, time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from . import leitor
 
@@ -56,13 +56,17 @@ class Tarefas:
             k = f"hist_desde_{app}"
             desde = self.db.cfg(k) or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             agora = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-            try: evs = await a.get("history/since", date=desde, eventType="grabbed")
+            # relê a última hora: a simulação pode terminar depois do grab que ela precisa comparar
+            volta = (datetime.fromisoformat(desde.replace("Z", "+00:00")) - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            try: evs = await a.get("history/since", date=volta, eventType="grabbed")
             except Exception as e: log.warning("histórico %s: %s", app, e); continue  # noqa: BLE001
             vistos = set()
             for e in sorted(evs, key=lambda e: e["date"]):
                 dono = e.get("movieId") or e.get("seriesId")
                 if (e.get("downloadId"), dono) in vistos: continue
                 vistos.add((e.get("downloadId"), dono))
+                feito = f"grab:{app}:{e.get('downloadId')}:{dono}"
+                if self.db.lembrar(feito): continue
                 o = await a.obra(dono)
                 if not o: continue
                 cid = o["tmdbId"] if a.filme else o["tvdbId"]
@@ -71,6 +75,7 @@ class Tarefas:
                     c = next((c for c in json.loads(dec["dados"])["candidatos"] if t in (_limpo(c["emitido"]), _limpo(c["titulo"]))), None)
                     if not c: continue
                     self.db.x("update decisoes set grab=? where id=?", c["titulo"], dec["id"])
+                    self.db.guardar(feito, 1, 7200)
                     if (e["data"].get("releaseSource") or "") == "InteractiveSearch": self.registrar_escolha(dec, c["ref"], "escolha manual")
                     break
             self.db.gravar(k, agora)

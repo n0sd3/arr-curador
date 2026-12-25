@@ -381,3 +381,23 @@ def test_nao_guardado_antes_de_a_obra_existir_nao_vale_depois(monkeypatch):
     a.req = req; d, _ = rodar(m, [DUB]); assert d == []  # visto no RSS antes de a pessoa adicionar a série
     existe.append(1); agora = time.time(); monkeypatch.setattr(time, "time", lambda: agora + 6)  # 6 s depois
     d, _ = rodar(m, [DUB]); assert d and d[0]["vencedor"] == DUB
+
+
+def test_simulacao_que_termina_depois_do_grab_ainda_e_comparada():
+    SERIE["qualityProfileId"] = 6
+    try:
+        m, a = montar_motor(IA(ordem)); t = Tarefas(m); passado = lambda s: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - s))
+        a.hist = [{"downloadId": "h", "seriesId": 1, "episodeId": 11, "sourceTitle": LEG, "date": passado(20), "data": {}}]
+        asyncio.run(t.historico()); assert m.db.x("select * from decisoes") == []  # o grab chegou ao histórico antes da simulação
+        o = SERIE; its = [item(LEG), item(DUB)]
+        for i in its: i["ident"] = asyncio.run(m.identificar("sonarr", i["titulo"]))
+        asyncio.run(m._avaliar_sombra(a, "busca", [(o, 1, [1], its)], time.time() - 25))
+        asyncio.run(t.historico()); assert m.db.um("select grab from decisoes")["grab"] == LEG
+    finally: SERIE["qualityProfileId"] = 7
+
+
+def test_mesma_escolha_manual_nao_vira_licao_duas_vezes():
+    m, a = montar_motor(IA(lambda u: {"ordem": [c["id"] for c in sorted(u["candidatos"], key=lambda c: c["audio_pt"] != "sim")], "motivo": "ok"}))
+    for _ in range(2): _, s = rodar(m, [LEG, DUB], origem="interativa"); m.db.x("update decisoes set assinatura='x'||id")
+    a.hist = [{"downloadId": "h", "seriesId": 1, "episodeId": 11, "sourceTitle": s[LEG], "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 1)), "data": {"releaseSource": "InteractiveSearch"}}]
+    t = Tarefas(m); asyncio.run(t.historico()); asyncio.run(t.historico()); assert len(m.db.x("select * from licoes")) == 2  # obra e tipo, uma vez só

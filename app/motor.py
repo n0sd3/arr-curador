@@ -283,17 +283,17 @@ class Motor:
                 if not simular:
                     for i in lista: i["saida"] = marcar(emitido(i), i["nota"])
         if sombra and len(self.fundo) > 20: log.warning("simulação pulada: fila cheia"); sombra = []  # shortcut: descarta em vez de guardar; rever se faltar comparação
-        if sombra: self._em_fundo(self._avaliar_sombra(a, origem, sombra))
+        if sombra: self._em_fundo(self._avaliar_sombra(a, origem, sombra, time.time()))
         return decisoes
 
     def _em_fundo(self, cor):
         t = asyncio.create_task(cor); self.fundo.add(t); t.add_done_callback(self.fundo.discard)
 
-    async def _avaliar_sombra(self, a, origem, sombra):
+    async def _avaliar_sombra(self, a, origem, sombra, ts):  # ts: hora da consulta, não a do fim da simulação
         """Modo tradicional: o *arr decide sozinho e a IA só registra o que teria feito."""
         for o, temp, eps, lista in sombra:
             try:
-                async with self.vez_sombra: await self.decidir(a, o, temp, eps, [dict(i) for i in lista], origem, "tradicional", time.time() + 300, simulada=True)
+                async with self.vez_sombra: await self.decidir(a, o, temp, eps, [dict(i) for i in lista], origem, "tradicional", time.time() + 300, simulada=True, ts=ts)
             except Exception as e: log.warning("simulação falhou: %s", e)  # noqa: BLE001
 
     async def _atual(self, a, o, temp, eps):
@@ -309,7 +309,7 @@ class Motor:
             h = await a._cache(("hist", o["id"]), 60, lambda: a.get("history/series", seriesId=o["id"], eventType="grabbed"))
         return arqs, un, {leitor.limpar(x["sourceTitle"]) for x in h if ids is None or x["episodeId"] in ids}
 
-    async def decidir(self, a, o, temp, eps, lista, origem, modo, limite, simulada=False):
+    async def decidir(self, a, o, temp, eps, lista, origem, modo, limite, simulada=False, ts=None):
         escopos = self.escopos(a.app, o, temp)
         textos, pol = self.preferencia(escopos)
         licoes = self.licoes(escopos)
@@ -360,7 +360,7 @@ class Motor:
         if not resumo:
             n = sum(i["estado"] == "perguntar" for i in lista)
             resumo = aceitos[0]["motivo"] if aceitos else f"{n} depende{'m' if n > 1 else ''} da sua aprovação" if n else "todos os candidatos foram recusados"
-        return self._registrar(a, o, alvo, nome, origem, modo, fonte, simulada, aceitos, resumo, lista, atual)
+        return self._registrar(a, o, alvo, nome, origem, modo, fonte, simulada, aceitos, resumo, lista, atual, ts or time.time())
 
     @staticmethod
     def _nao_troca(pol, f, atual, horas):
@@ -448,7 +448,7 @@ class Motor:
             return "reserva-tradicional", f"IA indisponível: {erro}"
         return "reserva-regras", f"IA indisponível ({erro}); valeu a nota da política"
 
-    def _registrar(self, a, o, alvo, nome, origem, modo, fonte, simulada, aceitos, resumo, lista, atual):
+    def _registrar(self, a, o, alvo, nome, origem, modo, fonte, simulada, aceitos, resumo, lista, atual, ts):
         dados = {"obra": o["id"], "obra_nome": o["title"], "atual": atual, "candidatos": [
             {k: i.get(k) for k in ("ref", "titulo", "fatos", "base", "nota", "estado", "motivo", "trad", "link", "pub", "guid")} | {
                 "canonico": i["ident"]["canonico"], "emitido": emitido(i)} for i in sorted(lista, key=lambda i: -(i["nota"] or 0))]}
@@ -462,7 +462,7 @@ class Motor:
             did = ant["id"]
         else:
             did = self.db.x("insert into decisoes(ts,app,alvo,nome,origem,modo,fonte,simulada,vencedor,resumo,dados,assinatura) values(?,?,?,?,?,?,?,?,?,?,?,?)",
-                            time.time(), a.app, alvo, nome, origem, modo, fonte, int(simulada), venc, resumo, json.dumps(dados, ensure_ascii=False), ass)
+                            ts, a.app, alvo, nome, origem, modo, fonte, int(simulada), venc, resumo, json.dumps(dados, ensure_ascii=False), ass)
         if not simulada and origem not in ("interativa", "incerta"):
             self._pendencias(a, alvo, nome, lista, aceitos, did, bool(atual))
         return {"id": did, "alvo": alvo, "nome": nome, "fonte": fonte, "vencedor": venc, "resumo": resumo, "modo": modo, **dados}

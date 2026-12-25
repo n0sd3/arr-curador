@@ -53,12 +53,14 @@ Doze verificações, todas passaram na última execução (`scripts/ponta.py`):
 - o RSS troca pelo dublado quando ele aparece; depois disso, nenhum download novo;
 - anime só em inglês não baixa, vira pergunta, e aprovado é baixado e importado;
 - escolha manual diferente da IA vira lição;
-- HTTP 429 no torrent não perde o release: a vigia reenvia e o Radarr importa (93 s no teste, com a vigia a cada 1 min; o normal é 20 min);
+- HTTP 429 no torrent não perde o release: a vigia reenvia e o Radarr importa (78 s no teste, com a vigia a cada 1 min; o normal é 20 min);
 - modo híbrido registra a decisão; modo tradicional recebe títulos sem marca, baixa sozinho e a IA só simula.
 
 A primeira execução achou dois defeitos, já corrigidos: o torrent falso era inválido para o Radarr, e uma recusa temporária do Radarr encerrava a vigia.
 
 Na conferência final do ambiente apareceu mais um defeito, também corrigido: a primeira busca de uma obra recém-adicionada podia não baixar nada, porque o Curador ainda guardava "não é da biblioteca" para aquele título.
+
+Outro só apareceu ao repetir o teste: se a simulação da IA terminasse depois do download, a comparação se perdia. Também corrigido, com teste automatizado.
 
 **Limite confirmado:** o pacote "The Qwaser of Stigmata II S01" é baixado para a temporada certa, mas o Sonarr bloqueia o import por causa do nome da pasta. Na comparação ele conta como "certo", porque ali só se mede a escolha.
 
