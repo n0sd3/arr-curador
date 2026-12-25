@@ -98,7 +98,8 @@ def fatos(titulo, tamanho=0, seeders=None, indexador="", idade_h=None, saber=Non
         if not s: continue
         pa = max(s.get("audio_pt") or 0, (s.get("dual_pt") or 0) if f["dual"] else 0)
         for prob, atual, quem in ((pa, a, "a"), (s.get("legenda_pt") or 0, l, "l")):
-            novo = "sim" if prob >= .9 else "provavel" if prob >= .6 else None
+            # medida na biblioteca ("n") tem viés: os arquivos ficaram lá por terem português. Nunca vale como prova
+            novo = "sim" if prob >= .9 and not s.get("n") else "provavel" if prob >= .6 else None
             if atual in ("?", "provavel") and novo and not (atual == "provavel" and novo == "provavel"):
                 if quem == "a": a, prova_a = novo, f"{tipo} {nome}"
                 else: l, prova_l = novo, f"{tipo} {nome}"

@@ -98,6 +98,7 @@ class Tarefas:
             if n < 4 or (ant and ant["origem"] == "manual"): continue
             novo = {"audio_pt": round(ap / n, 2), "legenda_pt": round(lp / n, 2), "n": n}
             if nd >= 3: novo["dual_pt"] = round(dp / nd, 2)
+            if ant and ant["origem"] == "inicial" and all(novo.get(k, 1) >= .9 for k, v in json.loads(ant["dados"]).items() if k in ("audio_pt", "legenda_pt", "dual_pt") and v >= .9): continue  # a biblioteca confirma o que já se sabia
             if ant: novo = {**json.loads(ant["dados"]), **novo} if json.loads(ant["dados"]).get("hardsub") else novo
             self.db.x("delete from saber where tipo='grupo' and lower(nome)=lower(?)", g)
             self.db.x("insert into saber values('grupo',?,?,'biblioteca')", g, json.dumps(novo))

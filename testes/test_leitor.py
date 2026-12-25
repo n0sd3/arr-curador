@@ -120,3 +120,9 @@ def test_mediainfo_estranho_nao_quebra(): assert leitor.fatos_arquivo({"sceneNam
 def test_etiqueta_real_do_nekobt_com_portugues_de_portugal():
     f = leitor.fatos("[SubsNoJutsu] Wistoria - Wand and Sword - S01E05 (1080p BD AAC x265) [F7E4753A] {Tags:L1;V13;C2;A=ja;F=ptpt;S=en;}")
     assert (f["audio_pt"], f["legenda_pt"]) == ("nao", "sim")
+
+
+def test_reputacao_medida_na_biblioteca_nao_e_prova():
+    t = "[ToonsHub] X S01E01 1080p BILI WEB-DL AAC2.0 H.265 (Multi-Subs)"  # caso real: o mesmo grupo soltou esse episódio sem português
+    assert leitor.fatos(t, saber=lambda tipo, n: {"legenda_pt": .97, "n": 40} if tipo == "grupo" else None)["legenda_pt"] == "provavel"
+    assert leitor.fatos(t, saber=lambda tipo, n: {"legenda_pt": 1} if tipo == "grupo" else None)["legenda_pt"] == "sim"
