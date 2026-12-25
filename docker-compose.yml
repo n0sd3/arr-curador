@@ -3,11 +3,10 @@ name: curador
 services:
   curador:
     build: .
-    image: curador:dev
+    image: curador:real  # separada da de teste
     env_file: .env.real
     environment: {CURADOR_CONFIG: /config/curador.toml, TZ: America/Sao_Paulo}
     volumes: ["./config/curador.toml:/config/curador.toml:ro", "./dados:/dados"]
-    ports: ["8700:8700"]
-    extra_hosts: ["host.docker.internal:host-gateway"]
+    network_mode: host  # como Sonarr, Radarr e Prowlarr: "localhost" vale para todos e nada depende do IP da rede; porta 8700
     mem_limit: 512m
     restart: unless-stopped

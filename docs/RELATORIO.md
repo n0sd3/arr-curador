@@ -68,7 +68,7 @@ Na interface, testei no navegador (tela de celular): as seis abas, a conversa co
 
 ## Revisão de código
 
-O Codex estava sem cota até 26/12, então a revisão foi feita por um subagente somente leitura, como prevê o `CLAUDE.md`. Ele apontou 20 itens. O mais grave foi reproduzido: um cabeçalho `Host` forjado abria a interface sem senha. Depois da correção, a mesma requisição recebe 401. Os demais foram conferidos no código e tratados; o que sobrou está em "Limites conhecidos" da [arquitetura](ARQUITETURA.md). A comparação foi repetida depois delas (rodada 3) e os 47 resultados não mudaram. Na rodada 4 medi de novo só os 23 casos que usam a IA, após a mudança na ficha; os outros 24 vêm da rodada 3. **As correções em si não passaram por uma segunda revisão independente.**
+O Codex estava sem cota até 26/12, então a revisão foi feita por um subagente somente leitura, como prevê o `CLAUDE.md`. Ele apontou 20 itens. O mais grave foi reproduzido: um cabeçalho `Host` forjado abria a interface sem senha. Depois da correção, a mesma requisição recebe 401. Os demais foram conferidos no código e tratados; o que sobrou está em "Limites conhecidos" da [arquitetura](ARQUITETURA.md). A comparação foi repetida depois delas (rodada 3) e os 47 resultados não mudaram. Na rodada 4 medi de novo só os 23 casos que usam a IA, após a mudança na ficha; os outros 24 vêm da rodada 3. As correções passaram depois por uma segunda revisão, em [VALIDACAO.md](VALIDACAO.md).
 
 ## Vieses desta medição
 
@@ -80,10 +80,12 @@ O Codex estava sem cota até 26/12, então a revisão foi feita por um subagente
 - A coluna "só regras" é a nota calculada pelo Curador, não uma terceira busca.
 - As buscas são simuladas: vídeos sintéticos e releases montados sobre nomes do seu histórico.
 
+## Depois disto
+
+A validação com indexadores reais, a segunda revisão e o veredito estão em [VALIDACAO.md](VALIDACAO.md). Na rodada 5, com as correções dela, os 47 resultados não mudaram e a ponta a ponta passou de novo (12 de 12).
+
 ## Não verificado
 
-- Uso com indexadores reais. Conferi só que o Curador entende as capacidades (`caps`) do seu Prowlarr; nenhuma busca real foi feita.
-- Carga de uma biblioteca do tamanho da sua, com RSS cheio e a GPU disputada pelo Whisper e pelo Jellyfin.
 - Qualidade do aprendizado ao longo de semanas.
 - Outros modelos, Ollama direto ou API paga. O protocolo é o mesmo, mas só o modelo local atual foi medido.
 - Atualização do Sonarr/Radarr para uma versão futura.

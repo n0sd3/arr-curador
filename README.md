@@ -39,30 +39,7 @@ sudo docker compose -f docker-compose.teste.yml down
 
 ## Instalar de verdade
 
-Nada aqui foi ligado à produção. Comece no modo tradicional: a IA só simula e o seu Sonarr continua decidindo.
-
-1. Copie `.env.exemplo` para `.env.real` e `config/curador.exemplo.toml` para `config/curador.toml`, e preencha. Confira o ID de cada indexador no Prowlarr: `sem_anime` precisa cair no BJ-Share e `so_manual` no Nyaa.
-2. Crie a pasta de dados com o dono certo (o Curador roda como usuário 1000) e suba:
-
-```bash
-mkdir -p dados && sudo chown 1000:1000 dados
-```
-
-```bash
-sudo docker compose up -d --build
-```
-
-   Abra `http://<ip>:8700`. Em Ajustes, os dois apps devem aparecer sem erro.
-
-3. Em **Ajustes**, clique em **Criar perfil**. Isso cria 20 Custom Formats e o perfil "Curador (IA)"; os seus não são tocados. Escolha também o perfil tradicional.
-4. No Sonarr/Radarr, crie os indexadores **Torznab** do Curador, com a chave `CURADOR_CHAVE_TORZNAB`:
-   - nekoBT sozinho: `http://<ip>:8700/torznab/sonarr/nekobt`. Sozinho ele mantém a busca por TVDB, mais precisa que a por nome.
-   - os demais juntos: `http://<ip>:8700/torznab/sonarr/bj-share,nyaa`
-   - no Radarr, troque `sonarr` por `radarr` e use `/todos`.
-5. **Desative os indexadores originais naquele Sonarr/Radarr.** Se ficarem ligados, cada busca vai em dobro ao tracker, o que importa no BJ-Share. O Prowlarr pode recriá-los se a sincronização de apps estiver ativa.
-6. Acompanhe **Decisões**, filtro "IA diferente do Sonarr/Radarr", por alguns dias. Depois passe uma série por vez para o Curador, em Ajustes.
-
-Voltar atrás: Ajustes → **Tradicional em todas** devolve o perfil anterior de cada obra. Reative os indexadores originais e apague o indexador "Curador".
+Nada aqui foi ligado à produção. Leia a [validação](docs/VALIDACAO.md) e siga [Entrar em produção e voltar atrás](docs/ENTRADA.md): primeiro a IA só simula, depois decide uma obra por vez.
 
 ## Atualizar o Sonarr/Radarr
 
@@ -85,3 +62,5 @@ Automatizados, sem rede. Com o ambiente de teste no ar, há também:
 ```
 
 O primeiro compara IA e motor tradicional no Sonarr/Radarr de teste. O segundo baixa, importa e troca arquivos simulados. Rode `./zerar-teste.sh sem-rss` antes da comparação e `./zerar-teste.sh` antes da ponta a ponta.
+
+Os testes com dados reais usam a sua produção só para leitura e gravam as respostas em `dados-prod/v2` (não versionado): `./real.sh scripts.gravar` (consulta os indexadores uma vez), `scripts.avaliar`, `scripts.fidelidade` e `scripts.escala`.
