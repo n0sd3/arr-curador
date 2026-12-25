@@ -19,7 +19,7 @@ class Gateway:
     def __init__(self, indexadores, db, cliente=None):
         self.idx = {i["nome"].lower().replace(" ", "-"): i for i in indexadores}
         self.db, self.http = db, cliente or httpx.AsyncClient(timeout=40, follow_redirects=True)
-        self.pausa, self.saude, self.mem = {}, {}, {}
+        self.pausa, self.saude, self.mem = dict(db.cfg("pausa", {})) if db else {}, {}, {}  # a pausa sobrevive a reinício: o tracker continua contando
 
     def escolher(self, app, quais, anime, automatico=False):
         nomes = list(self.idx) if quais == "todos" else [q for q in quais.split(",") if q in self.idx]
@@ -38,6 +38,7 @@ class Gateway:
         if r.status_code == 429:
             seg = int(r.headers.get("retry-after") or 0) if (r.headers.get("retry-after") or "0").isdigit() else 0
             self.pausa[nome] = time.time() + min(21600, max(300, seg))
+            if self.db: self.db.gravar("pausa", self.pausa)
         if r.status_code != 200:
             self.saude[nome] = f"HTTP {r.status_code}"
             raise ErroIndexador(f"{nome}: HTTP {r.status_code}")
@@ -53,8 +54,9 @@ class Gateway:
     async def caps(self, app, quais):
         """Interseção do que os indexadores aceitam: assim o *arr só envia parâmetros que todos entendem."""
         rs = await asyncio.gather(*(self._um(n, {"t": "caps"}) for n in self.escolher(app, quais, False)), return_exceptions=True)
-        raizes = [fromstring(r) for r in rs if isinstance(r, bytes)]
-        if not raizes: raise ErroIndexador(str(next((r for r in rs if r), "nenhum indexador configurado para este app")))
+        if not rs: raise ErroIndexador("nenhum indexador configurado para este app")
+        if ruim := next((r for r in rs if not isinstance(r, bytes)), None): raise ErroIndexador(str(ruim))  # o *arr guarda a resposta por dias: parcial anunciaria o que nem todos aceitam
+        raizes = [fromstring(r) for r in rs]
         base = raizes[0]
         for tag in ("search", "tv-search", "movie-search"):
             nos = [r.find(f"searching/{tag}") for r in raizes]
@@ -72,10 +74,11 @@ class Gateway:
                     if c.get("id") not in vistos: cats.append(c); vistos.add(c.get("id"))
         return ET.tostring(base, encoding="utf-8", xml_declaration=True)
 
-    async def buscar(self, app, quais, params, automatico=False):
+    async def buscar(self, app, quais, params, automatico=False, obra_anime=False):
         cats = [c for c in params.get("cat", "").split(",") if c]
-        nomes = self.escolher(app, quais, anime=app == "sonarr" and bool(cats) and all(c == "5070" for c in cats), automatico=automatico)
-        rs = await asyncio.gather(*(self._um(n, params) for n in nomes), return_exceptions=True)
+        nomes = self.escolher(app, quais, anime=obra_anime or app == "sonarr" and bool(cats) and all(c == "5070" for c in cats), automatico=automatico)
+        sem = {**params, "cat": ",".join(c for c in cats if c != "5070")} if app == "sonarr" and cats else params  # a categoria de anime nem chega ao indexador sem anime
+        rs = await asyncio.gather(*(self._um(n, sem if self.idx[n].get("sem_anime") else params) for n in nomes), return_exceptions=True)
         itens, erros = [], []
         for nome, r in zip(nomes, rs):
             if isinstance(r, ErroIndexador): erros.append(str(r)); log.warning("%s", r); continue
@@ -111,6 +114,14 @@ def montar(itens):
         i["el"].find("title").text = i["saida"]
         canal.append(i["el"])
     return ET.tostring(rss, encoding="utf-8", xml_declaration=True)
+
+
+def aviso_manual():
+    """O botão Testar do *arr é uma consulta de RSS e exige um item. Indexador só manual responde este, que não é de obra nenhuma, e segue sem ser consultado."""
+    ats = "".join(f'<torznab:attr name="category" value="{c}"/>' for c in (2000, 5000, 5070))
+    return (f'<rss version="2.0" xmlns:torznab="{NS["torznab"]}"><channel><title>Curador</title><item><title>Curador - este indexador so responde a busca manual</title>'
+            '<guid>curador-so-manual</guid><pubDate>Thu, 01 Jan 2026 00:00:00 +0000</pubDate><size>1</size><enclosure url="http://curador.invalid/nada" length="1" type="application/x-bittorrent"/>'
+            f'<torznab:attr name="seeders" value="0"/>{ats}</item></channel></rss>').encode()
 
 
 def erro(codigo, texto):

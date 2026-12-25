@@ -97,22 +97,25 @@ def saude(): return {"ok": True}
 # ---------------------------------------------------------------- gateway
 @app.get("/torznab/{alvo}/{quais}/api")
 async def api_torznab(alvo: str, quais: str, req: Request):
-    p = dict(req.query_params)
+    p, t0 = dict(req.query_params), time.time()
     xml = lambda b: Response(b, media_type="application/rss+xml")
     if not hmac.compare_digest(p.pop("apikey", "").encode(), CHAVE.encode()): return xml(torznab.erro(100, "Incorrect user credentials"))
     if alvo not in arrs: return xml(torznab.erro(201, "app desconhecido"))
     try:
         if p.get("t") == "caps": return xml(await gw.caps(alvo, quais))
         rss = not any(p.get(k) for k in ("q", "season", "ep", "tvdbid", "imdbid", "tmdbid", "rid", "tvmazeid"))
+        if rss and gw.escolher(alvo, quais, False) and not gw.escolher(alvo, quais, False, True): return xml(torznab.aviso_manual())
         try: origem = "rss" if rss else "busca" if await arrs[alvo].busca_automatica_ativa() else "interativa"
         except Exception: origem = "incerta"  # noqa: BLE001 - indexador só manual fica fora e nada é reenviado depois
-        itens = await gw.buscar(alvo, quais, p, automatico=origem != "interativa")
+        itens = await gw.buscar(alvo, quais, p, automatico=origem != "interativa", obra_anime=await motor.busca_de_anime(alvo, p))
     except torznab.ErroIndexador as e: return xml(torznab.erro(900, str(e)))
     try:
-        await motor.processar(alvo, origem, itens)
-    except Exception:  # noqa: BLE001 - motor quebrado: devolve sem marca; o perfil do Curador (mínimo 1) não baixa nada às cegas
+        async with asyncio.timeout(max(5, 80 - (time.time() - t0))): await motor.processar(alvo, origem, itens)  # o *arr desiste em 100 s e perderia tudo
+    except Exception:  # noqa: BLE001 - motor quebrado ou lento: devolve sem marca; o perfil do Curador (mínimo 1) não baixa nada às cegas
         log.exception("motor falhou; repassando sem veredito")
-        for i in itens: i["saida"] = leitor.intacto(i["titulo"])
+        for i in itens:
+            i["saida"] = i.get("saida") or leitor.intacto(i["titulo"])
+            if alvo == "sonarr" and i["sem_anime"] and not i.get("ident"): i["omitir"] = True
     return xml(torznab.montar(itens))
 
 
@@ -181,6 +184,7 @@ async def modo(req: Request):
     if not pid: raise HTTPException(409, "instale o perfil do Curador primeiro")
     alvo = [o for o in await a.obras() if d.get("obras") == "todas" or o["id"] in (d.get("obras") or [])]
     if d["modo"] == "curador":
+        if not db.um("select 1 from prefs where escopo='global'"): raise HTTPException(409, "escreva primeiro a preferência geral: sem ela o Curador aceitaria qualquer idioma")
         muda = [o for o in alvo if o["qualityProfileId"] != pid]
         for o in muda: db.x("insert or replace into perfis_antigos values(?,?,?)", a.app, o["id"], o["qualityProfileId"])
         await a.trocar_perfil([o["id"] for o in muda], pid)
@@ -226,7 +230,7 @@ def acima_de(escopo):
         tipo = "tipo:filme" if p[1] == "radarr" else None
         if not tipo:
             o = next((o for o in (arrs["sonarr"]._mem.get("obras") or [0, []])[1] if str(o["tvdbId"]) == p[2]), None) if "sonarr" in arrs else None
-            tipo = "tipo:anime" if o and o.get("seriesType") == "anime" else "tipo:serie"
+            tipo = "tipo:anime" if o and leitor.anime(o) else "tipo:serie"
         acima.append(tipo)
     if p[0] == "temporada": acima.append(f"obra:{p[1]}:{p[2]}")
     return [r for e in acima if (r := db.um("select * from prefs where escopo=?", e))]
@@ -295,8 +299,9 @@ async def recompilar():
     for r in db.x("select * from prefs order by length(escopo)"):
         if not json.loads(r["politica"]).get("pendente"): continue
         texto = texto_efetivo(r["escopo"], r["texto"])
+        if "sonarr" in arrs: await arrs["sonarr"].obras()  # quem é anime vem desta lista
         try: pol = await compilar(r["escopo"], r["texto"])
-        except IAIndisponivel: return  # a tarefa periódica tenta de novo
+        except IAIndisponivel: continue  # continua pendente; a tarefa periódica tenta de novo
         except (ValueError, TypeError) as e: log.warning("política de %s não refeita: %s", r["escopo"], e); continue
         if texto_efetivo(r["escopo"], r["texto"]) == texto:  # senão mudou de novo no meio: continua pendente
             db.x("update prefs set politica=? where escopo=? and texto=?", json.dumps(pol, ensure_ascii=False), r["escopo"], r["texto"])
@@ -313,7 +318,7 @@ async def apagar_pref(escopo: str):
 @app.get("/api/decisoes")
 def decisoes(q: str = "", filtro: str = "", antes: float = 1e12):
     cond = {"simuladas": " and simulada=1", "reais": " and simulada=0", "recusas": " and vencedor is null", "divergentes": " and simulada=1 and grab is not null and (vencedor is null or grab<>vencedor)"}.get(filtro, "")
-    return [{k: v for k, v in r.items() if k not in ("dados", "assinatura")} for r in db.x(f"select * from decisoes where ts<? and nome like ?{cond} order by ts desc limit 50", antes, f"%{q}%")]
+    return [{k: v for k, v in r.items()} for r in db.x(f"select id,ts,app,alvo,nome,origem,modo,fonte,simulada,vencedor,resumo,grab from decisoes where ts<? and nome like ?{cond} order by ts desc limit 50", antes, f"%{q}%")]
 
 
 @app.get("/api/decisoes/{id}")
@@ -321,7 +326,6 @@ def decisao(id: int):
     r = db.um("select * from decisoes where id=?", id)
     if not r: raise HTTPException(404)
     d = json.loads(r.pop("dados"))
-    for c in d["candidatos"]: c.pop("link", None); c.pop("guid", None)  # links de indexador levam chave
     return {**r, **d}
 
 
@@ -338,7 +342,7 @@ async def feedback(id: int, req: Request):
 
 @app.get("/api/comparacao")
 def comparacao():
-    r = db.x("select * from decisoes where simulada=1 and grab is not null order by ts desc limit 500")
+    r = db.x("select vencedor, grab from decisoes where simulada=1 and grab is not null and fonte not like 'reserva%' and fonte<>'espera' order by ts desc limit 500")  # sem IA não há o que comparar
     ig = sum(x["grab"] == x["vencedor"] for x in r)
     return {"total": len(r), "iguais": ig, "ia_nada": sum(x["vencedor"] is None for x in r), "diferentes": len(r) - ig}
 
@@ -415,8 +419,8 @@ async def simular(req: Request):
     else:
         t, e = d.get("temporada"), d.get("episodio")
         if type(t) is not int: raise HTTPException(422, "informe a temporada")
-        p = {"t": "tvsearch", "q": o["title"], "season": str(t), "cat": "5070" if o.get("seriesType") == "anime" else "5000"} | ({"ep": str(e)} if type(e) is int else {})
-    try: itens = await gw.buscar(a.app, "todos", p)
+        p = {"t": "tvsearch", "q": o["title"], "season": str(t), "cat": "5070" if leitor.anime(o) else "5000"} | ({"ep": str(e)} if type(e) is int else {})
+    try: itens = await gw.buscar(a.app, "todos", p, obra_anime=not a.filme and leitor.anime(o))
     except torznab.ErroIndexador as e: raise HTTPException(502, str(e)) from None
     ds = [x for x in await motor.processar(a.app, "simulacao", itens, simular=True, forcar=d.get("modo", "ia")) if x["obra"] == o["id"]]
     return {"encontrados": len(itens), "decisoes": [x["id"] for x in ds]}

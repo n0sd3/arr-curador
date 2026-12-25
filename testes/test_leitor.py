@@ -115,3 +115,8 @@ def test_varias_temporadas():
 
 
 def test_mediainfo_estranho_nao_quebra(): assert leitor.fatos_arquivo({"sceneName": "X 1080p", "mediaInfo": {"resolution": "1080"}})["resolucao"] == 1080
+
+
+def test_etiqueta_real_do_nekobt_com_portugues_de_portugal():
+    f = leitor.fatos("[SubsNoJutsu] Wistoria - Wand and Sword - S01E05 (1080p BD AAC x265) [F7E4753A] {Tags:L1;V13;C2;A=ja;F=ptpt;S=en;}")
+    assert (f["audio_pt"], f["legenda_pt"]) == ("nao", "sim")

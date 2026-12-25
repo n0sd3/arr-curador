@@ -42,7 +42,7 @@ class Arr:
         v = self._mem.get(k)
         if v and v[0] > time.time(): return v[1]
         r = await f()
-        self._mem[k] = (time.time() + seg, r)
+        self._mem = {a: b for a, b in self._mem.items() if b[0] > time.time()} | {k: (time.time() + seg, r)}
         return r
 
     def esquecer(self): self._mem.clear()

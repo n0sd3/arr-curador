@@ -75,7 +75,7 @@ class Motor:
     @staticmethod
     def escopos(app, obra, temporada=None):
         chave = f"{app}:{obra['tmdbId'] if app == 'radarr' else obra['tvdbId']}"
-        tipo = "tipo:filme" if app == "radarr" else "tipo:anime" if obra.get("seriesType") == "anime" else "tipo:serie"
+        tipo = "tipo:filme" if app == "radarr" else "tipo:anime" if leitor.anime(obra) else "tipo:serie"
         return ["global", tipo, f"obra:{chave}"] + ([f"temporada:{chave}:{temporada}"] if temporada is not None else [])
 
     def preferencia(self, escopos):
@@ -95,19 +95,19 @@ class Motor:
         return saida[:n]
 
     # ---------------------------------------------------------- identificação
-    async def identificar(self, app, titulo, idade_h=None, limite=None):
+    async def identificar(self, app, titulo, idade_h=None, limite=None, so_perfil=None):
         """-> {obra, temporada, episodios, canonico|None, duvida|None, parse} ou None (não é da biblioteca)."""
         a = self.arrs[app]
         obras = await a.obras()
         chave = "id:" + assinar(app, titulo, sorted(o["id"] for o in obras), await a.formatos())
         if (g := self.db.lembrar(chave)) is not None: r = g
         else:
-            r = await self._identificar(a, titulo, obras, idade_h, limite)
+            r = await self._identificar(a, titulo, obras, idade_h, limite, so_perfil)
             if r == VOLATIL: return None
             self.db.guardar(chave, r or {}, 7 * 86400 if r else 21600)
         return r or None
 
-    async def _identificar(self, a, titulo, obras, idade_h, limite):
+    async def _identificar(self, a, titulo, obras, idade_h, limite, so_perfil=None):
         p = await a.parse(titulo)
         inf = p.get("parsedMovieInfo" if a.filme else "parsedEpisodeInfo") or {}
         cfs = [c["id"] for c in p.get("customFormats") or []]
@@ -148,8 +148,9 @@ class Motor:
                         "duvida": None if anos else "título sem o ano"}
             derivada = f"o nome tem mais texto além de \"{ob['title']}\": pode ser outra obra (derivada ou continuação)" if ob["id"] in parciais - inteiros else None
             validas = {s["seasonNumber"] for s in ob["seasons"]}
+            if romano and romano not in validas: derivada = derivada or f"o nome indica a parte {romano} de \"{ob['title']}\", que não está na biblioteca"
             if romano and romano in validas and temp in (None, 1): temp = romano
-            if temp is None and ab and ob.get("seriesType") == "anime":
+            if temp is None and ab and leitor.anime(ob):
                 e = next((x for x in await a.episodios(ob["id"]) if x.get("absoluteEpisodeNumber") == ab), None)
                 if e: temp, eps = e["seasonNumber"], [e["episodeNumber"]]
             elif temp is not None and not eps and ab: eps = [ab]
@@ -164,7 +165,8 @@ class Motor:
             if not await a.episodios(x[0]["id"]): return VOLATIL
         cand = list({**{k: v[0] for k, v in exatos.items()}, **vagos}.values())[:5]
         if not cand or a.filme or leitor.RX_INJECAO.search(titulo): return None
-        return await self._identificar_ia(a, titulo, cand, base, min(25, (limite or time.time() + 25) - time.time()))
+        if so_perfil and all(o["qualityProfileId"] != so_perfil for o in cand): return VOLATIL  # nenhuma é do Curador: a IA não segura a resposta, a simulação tenta depois
+        return await self._identificar_ia(a, titulo, cand, base, min(14, (limite or time.time() + 25) - time.time()))
 
     async def _identificar_ia(self, a, titulo, cand, base, prazo):
         if prazo < 2: return VOLATIL
@@ -220,6 +222,7 @@ class Motor:
         partes = [nome, num, f"{f['resolucao']}p" if f["resolucao"] else "", NOME_FONTE.get(f["fonte"], ""), NOME_CODEC.get(f["codec"], ""),
                   "DUAL" if f["dual"] else "", "PT-BR" if f["legenda_pt"] == "sim" else "", (f["versao"] or "").upper()]
         g = re.sub(r"[^A-Za-z0-9]", "", f["grupo"] or "")
+        if MARCA in g.upper(): g = ""  # tirar o hífen de "CURA-DOR99" formaria a marca
         return " ".join(p for p in partes if p) + (f"-{g}" if g else "")
 
     # ---------------------------------------------------------- motor tradicional (estimativa)
@@ -243,36 +246,53 @@ class Motor:
         return {"aprovado": True, "nota": nota, "ordem": ordem, "motivo": f"nota {nota}"}
 
     # ---------------------------------------------------------- entrada principal
-    async def processar(self, app, origem, itens, simular=False, forcar=None):
-        """`itens`: [{id,titulo,link,tamanho,seeders,indexador,idade_h,pub}]. Preenche `saida` (título emitido) e devolve as decisões."""
+    async def busca_de_anime(self, app, p):
+        """A consulta do Sonarr é por um anime? Decide antes de perguntar a um indexador que não atende anime."""
+        if app != "sonarr": return False
+        q, tv, im = leitor.normal(p.get("q")), p.get("tvdbid"), (p.get("imdbid") or "").removeprefix("tt")
+        if not (q or tv or im): return False
+        self.arrs[app]._mem.pop("obras", None)
+        try: obras = await self.arrs[app].obras()
+        except Exception: return True  # noqa: BLE001 - na dúvida, não consulta
+        return any(leitor.anime(o) and (str(o["tvdbId"]) == tv or im and (o.get("imdbId") or "").removeprefix("tt") == im or q and any(
+            re.match(rf"{re.escape(n)}\b", q) for x in [o["title"], *(y["title"] for y in o.get("alternateTitles") or [])] if (n := leitor.normal(x)))) for o in obras)
+
+    async def processar(self, app, origem, itens, simular=False, forcar=None, sombra_ts=None):
+        """`itens`: [{id,titulo,link,tamanho,seeders,indexador,idade_h,pub}]. Preenche `saida` (título emitido) e devolve as decisões.
+        `sombra_ts`: hora da consulta quando esta é a simulação de fundo das obras em modo tradicional."""
         a = self.arrs[app]
+        for i in itens: i["saida"], i["ident"] = leitor.intacto(i["titulo"]), None
+        if origem != "rss": a._mem.pop("obras", None)  # a busca pode ser da obra que acabou de ser adicionada
+        perfil_ia = next((p["id"] for p in await a.perfis() if p["name"] == PERFIL), None)
+        real = not simular
+        if real and origem in ("rss", "busca", "incerta") and self.opcao("simular"): self._simular_depois(app, origem, itens)
+        # sem nenhuma obra com o Curador não há o que decidir agora: só o que vem de indexador sem anime precisa ser reconhecido
+        ativo = not real or any(o["qualityProfileId"] == perfil_ia for o in await a.obras())
+        olhar = [i for i in itens if ativo or i.get("sem_anime") and not a.filme]
         limite = time.time() + self.opcao("prazo_s")
         meio = time.time() + self.opcao("prazo_s") / 2  # identificar por IA não pode comer o tempo de decidir
         vaga = asyncio.Semaphore(8)
 
         async def ident(i):
-            i["saida"] = leitor.intacto(i["titulo"])
             async with vaga:
-                try: i["ident"] = await self.identificar(app, leitor.limpar(i["titulo"]), i.get("idade_h"), meio)
+                try: i["ident"] = await self.identificar(app, leitor.limpar(i["titulo"]), i.get("idade_h"), time.time() + 25 if sombra_ts else meio, perfil_ia if real else None)
                 except Exception as e:  # noqa: BLE001 - um título ruim não pode derrubar o lote
-                    log.warning("identificação falhou: %s", e); i["ident"] = None
+                    log.warning("identificação falhou: %s", e)
+                    if i.get("sem_anime") and not a.filme: i["omitir"] = True  # sem saber se é anime, não passa
 
-        await asyncio.gather(*(ident(i) for i in itens))
-        perfil_ia = next((p["id"] for p in await a.perfis() if p["name"] == PERFIL), None)
+        await asyncio.gather(*(ident(i) for i in olhar))
         grupos = {}
-        for i in itens:
+        for i in olhar:
             if not i["ident"]: continue
             o = await a.obra(i["ident"]["obra"])
-            if o and i.get("sem_anime") and o.get("seriesType") == "anime": i["omitir"] = True; continue  # o RSS mistura categorias
+            if o and i.get("sem_anime") and leitor.anime(o): i["omitir"] = True; continue  # o RSS mistura categorias
             if o: grupos.setdefault((o["id"], i["ident"]["temporada"], tuple(i["ident"]["episodios"])), (o, []))[1].append(i)
-        decisoes, sombra = [], []
+        decisoes = []
         for (oid, temp, eps), (o, lista) in sorted(grupos.items(), key=lambda g: -len(g[1][1])):
             assumido = o["qualityProfileId"] == perfil_ia and perfil_ia is not None
             modo = forcar or (self.opcao("submodo") if assumido else "tradicional")
-            if modo == "tradicional" and not simular:
-                if self.opcao("simular") and o.get("monitored", True) and origem != "interativa": sombra.append((o, temp, list(eps), lista))
-                continue
-            try: d = await self.decidir(a, o, temp, list(eps), lista, origem, modo, limite, simulada=simular)
+            if modo == "tradicional" and real or sombra_ts and (assumido or not o.get("monitored", True)): continue
+            try: d = await self.decidir(a, o, temp, list(eps), lista, origem, modo, time.time() + 300 if sombra_ts else limite, simulada=simular, ts=sombra_ts)
             except Exception:  # noqa: BLE001 - uma obra com problema não pode parar as outras
                 log.exception("decisão falhou: %s", o["title"])
                 if not simular:
@@ -282,21 +302,23 @@ class Motor:
                 decisoes.append(d)
                 if not simular:
                     for i in lista: i["saida"] = marcar(emitido(i), i["nota"])
-        if sombra and len(self.fundo) > 20: log.warning("simulação pulada: fila cheia"); sombra = []  # shortcut: descarta em vez de guardar; rever se faltar comparação
-        if sombra: self._em_fundo(self._avaliar_sombra(a, origem, sombra, time.time()))
         return decisoes
 
     def _em_fundo(self, cor):
         t = asyncio.create_task(cor); self.fundo.add(t); t.add_done_callback(self.fundo.discard)
 
-    async def _avaliar_sombra(self, a, origem, sombra, ts):  # ts: hora da consulta, não a do fim da simulação
-        """Modo tradicional: o *arr decide sozinho e a IA só registra o que teria feito."""
-        for o, temp, eps, lista in sombra:
-            try:
-                async with self.vez_sombra: await self.decidir(a, o, temp, eps, [dict(i) for i in lista], origem, "tradicional", time.time() + 300, simulada=True, ts=ts)
-            except Exception as e: log.warning("simulação falhou: %s", e)  # noqa: BLE001
+    def _simular_depois(self, app, origem, itens):
+        """Modo tradicional: o *arr decide sozinho e a IA só registra o que teria feito, depois da resposta."""
+        if len(self.fundo) > 20: log.warning("simulação pulada: fila cheia"); return  # shortcut: descarta em vez de guardar; rever se faltar comparação
+        copia, ts = [dict(i) for i in itens], time.time()
 
-    async def _atual(self, a, o, temp, eps):
+        async def f():
+            try:
+                async with self.vez_sombra: await self.processar(app, origem, copia, simular=True, sombra_ts=ts)
+            except Exception as e: log.warning("simulação falhou: %s", e)  # noqa: BLE001
+        self._em_fundo(f())
+
+    async def _atual(self, a, o, temp, eps, ate=None):
         """(arquivos no disco cobertos pelo alvo, nº de unidades, títulos já baixados para o alvo)."""
         if a.filme:
             arqs, un, ids = await a.arquivos(o["id"]), 1, None
@@ -307,13 +329,21 @@ class Motor:
             fid = {e.get("episodeFileId") for e in alvo if e.get("episodeFileId")}
             arqs, un = [f for f in await a.arquivos(o["id"]) if f["id"] in fid], max(1, len(alvo))
             h = await a._cache(("hist", o["id"]), 60, lambda: a.get("history/series", seriesId=o["id"], eventType="grabbed"))
-        return arqs, un, {leitor.limpar(x["sourceTitle"]) for x in h if ids is None or x["episodeId"] in ids}
+        q = lambda s: datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
+        if ate:  # simulação atrasada: o que chegou depois da consulta não existia para quem decidiu
+            arqs, h = [f for f in arqs if not f.get("dateAdded") or q(f["dateAdded"]) < ate], [x for x in h if q(x["date"]) < ate]
+        pegos = {}
+        for x in h:
+            if ids is None or x["episodeId"] in ids: pegos.setdefault(leitor.limpar(x["sourceTitle"]), {}).setdefault(x.get("downloadId") or x["date"], q(x["date"]))
+        # download que nunca virou arquivo não impede nova tentativa; duas tentativas bastam, senão viraria laço
+        return arqs, un, {t for t, g in pegos.items() if len(g) > 1 or max(g.values()) > (ate or time.time()) - 3 * 86400
+                          or any(not f.get("dateAdded") or q(f["dateAdded"]) >= min(g.values()) for f in arqs)}
 
     async def decidir(self, a, o, temp, eps, lista, origem, modo, limite, simulada=False, ts=None):
         escopos = self.escopos(a.app, o, temp)
         textos, pol = self.preferencia(escopos)
         licoes = self.licoes(escopos)
-        arqs, unidades, baixados = await self._atual(a, o, temp, eps)
+        arqs, unidades, baixados = await self._atual(a, o, temp, eps, ts)
         horas = max(.1, (o.get("runtime") or (100 if a.filme else 24)) * unidades / 60)
         cid = o["tmdbId"] if a.filme else o["tvdbId"]
         alvo = f"{cid}" + ("" if a.filme else f":S{temp:02d}" + "".join(f"E{e:02d}" for e in eps))
@@ -355,7 +385,7 @@ class Motor:
         fonte, resumo = "regras", ""
         vivos.sort(key=lambda i: -i["base"])
         if vivos:
-            fonte, resumo = await self._julgar(a, o, nome, textos, licoes, vivos, atual, horas, limite, origem)
+            fonte, resumo = await self._julgar(a, o, nome, textos, licoes, vivos, atual, horas, limite, origem, 60 if simulada else None)
         aceitos = sorted((i for i in lista if i["estado"] == "aceito"), key=lambda i: -i["nota"])
         if not resumo:
             n = sum(i["estado"] == "perguntar" for i in lista)
@@ -379,7 +409,7 @@ class Motor:
         if ref != "ATUAL": d.update(seeders=f["seeders"], grupo=f["grupo"], site=f["indexador"], titulo=(titulo or "")[:160])
         return d
 
-    async def _julgar(self, a, o, nome, textos, licoes, vivos, atual, horas, limite, origem):
+    async def _julgar(self, a, o, nome, textos, licoes, vivos, atual, horas, limite, origem, teto=None):
         topo = vivos[:self.opcao("max_candidatos")]
         for i in vivos: i.update(estado="aceito", nota=i["base"], motivo=f"nota {i['base']:.0f} pelas regras da política")
         if len(vivos) == 1 and not atual: return "direta", "único candidato que cumpre as restrições"
@@ -400,7 +430,7 @@ class Motor:
             try:
                 resta = limite - time.time()
                 if resta < 4: raise IAIndisponivel("prazo da consulta esgotado")
-                r = await self.llm.json(JUIZ, json.dumps(pedido, ensure_ascii=False), esq, max_tokens=260, prazo=resta)
+                r = await self.llm.json(JUIZ, json.dumps(pedido, ensure_ascii=False), esq, max_tokens=260, prazo=resta, teto=teto)
                 if not isinstance(r.get("ordem"), list): raise IAIndisponivel("resposta sem ordem")
                 nomes = {c["id"]: c.get("grupo") or "o outro" for c in fichas} | {"ATUAL": "o arquivo atual"}
                 r["motivo"] = re.sub(r"\b(?:o candidato |candidato |o )?(c\d+|ATUAL)\b", lambda m: nomes.get(m[1], m[0]), str(r.get("motivo", "")), flags=re.I)
@@ -450,7 +480,7 @@ class Motor:
 
     def _registrar(self, a, o, alvo, nome, origem, modo, fonte, simulada, aceitos, resumo, lista, atual, ts):
         dados = {"obra": o["id"], "obra_nome": o["title"], "atual": atual, "candidatos": [
-            {k: i.get(k) for k in ("ref", "titulo", "fatos", "base", "nota", "estado", "motivo", "trad", "link", "pub", "guid")} | {
+            {k: i.get(k) for k in ("ref", "titulo", "fatos", "base", "nota", "estado", "motivo", "trad", "pub")} | {
                 "canonico": i["ident"]["canonico"], "emitido": emitido(i)} for i in sorted(lista, key=lambda i: -(i["nota"] or 0))]}
         trad = [i for i in lista if i["trad"] and i["trad"]["aprovado"]]
         dados["tradicional"] = max(trad, key=lambda i: (i["trad"]["ordem"], i["trad"]["nota"], i["fatos"]["seeders"] or 0))["ref"] if trad else None
@@ -475,7 +505,7 @@ class Motor:
         else:
             perg = sorted((i for i in lista if i["estado"] == "perguntar"), key=lambda i: -i["base"])[:3]
             for i in perg:
-                self.db.x("insert or ignore into aprovacoes(ts,app,alvo,nome,titulo,motivo,dados,estado) values(?,?,?,?,?,?,?,'pendente')",
+                self.db.x("insert into aprovacoes(ts,app,alvo,nome,titulo,motivo,dados,estado) values(?,?,?,?,?,?,?,'pendente') on conflict(app,alvo,titulo) do update set ts=excluded.ts, motivo=excluded.motivo, dados=excluded.dados, estado='pendente', retorno=null where estado not in ('pendente','negado')",
                           time.time(), a.app, alvo, nome, leitor.limpar(i["titulo"]), i["motivo"], json.dumps({**rel(i, 99), "fatos": i["fatos"]}, ensure_ascii=False))
         # o escolhido fica vigiado: se o *arr não registrar o grab (ex.: HTTP 429), é reenviado depois
         esperando = [i for i in lista if i["estado"] == "esperando"]

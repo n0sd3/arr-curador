@@ -68,12 +68,13 @@ async def compilar(llm, texto):
 # ------------------------------------------------------------------ aplicação
 def violacoes(pol, f, titulo, unidades=1):
     """[(acao, motivo)] das restrições obrigatórias quebradas. Avaliado só por código, antes e depois da IA."""
-    s, saida = ("sim", "provavel"), []
+    talvez = {"audio_pt": f["audio_pt"], "legenda_pt": f["legenda_pt"], "audio_ou_legenda_pt": "provavel" if "provavel" in (f["audio_pt"], f["legenda_pt"]) else None}
+    saida = []
     for r in pol["obrigatorias"]:
         c, v, m = r["campo"], r["valor"], None
-        if c == "audio_pt" and f["audio_pt"] not in s: m = "sem dublagem em português confirmada"
-        elif c == "legenda_pt" and f["legenda_pt"] not in s: m = "sem legenda em português confirmada"
-        elif c == "audio_ou_legenda_pt" and f["audio_pt"] not in s and f["legenda_pt"] not in s: m = "sem português confirmado (áudio ou legenda)"
+        if c == "audio_pt" and f["audio_pt"] != "sim": m = "sem dublagem em português confirmada"
+        elif c == "legenda_pt" and f["legenda_pt"] != "sim": m = "sem legenda em português confirmada"
+        elif c == "audio_ou_legenda_pt" and "sim" not in (f["audio_pt"], f["legenda_pt"]): m = "sem português confirmado (áudio ou legenda)"
         elif c == "resolucao_minima" and (f["resolucao"] or 0) < float(v):
             m = f"resolução {f['resolucao']}p abaixo do mínimo" if f["resolucao"] else "resolução não informada; há um mínimo obrigatório"
         elif c == "resolucao_maxima" and not f["resolucao"]: saida.append(("perguntar", "resolução não informada; há um máximo obrigatório"))
@@ -87,7 +88,7 @@ def violacoes(pol, f, titulo, unidades=1):
         elif c == "proibir_indexador" and _junto(v) in _junto(f["indexador"]): m = f"indexador proibido: {f['indexador']}"
         elif c == "proibir_codec" and f["codec"] == _norm(v): m = f"codec proibido: {v}"
         elif c == "proibir_fonte" and f["fonte"] == _norm(v): m = f"fonte proibida: {v}"
-        if m: saida.append((r["acao"], m))
+        if m: saida.append(("perguntar", "português só provável, sem prova") if talvez.get(c) == "provavel" else (r["acao"], m))
     return saida
 
 

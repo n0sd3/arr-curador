@@ -17,7 +17,7 @@ class LLM:
         self.uso = {"chamadas": 0, "falhas": 0, "segundos": 0.0, "tokens": 0}
         self.pausa_ate, self.ultimo_erro, self.ao_usar = 0, None, ao_usar
 
-    async def json(self, sistema, usuario, esquema, fila="fundo", max_tokens=500, prazo=40):
+    async def json(self, sistema, usuario, esquema, fila="fundo", max_tokens=500, prazo=40, teto=None):
         if not self.provs: raise IAIndisponivel("nenhum provedor configurado")
         if time.time() < self.pausa_ate: raise IAIndisponivel(f"em pausa após falha: {self.ultimo_erro}")
         fim, grave = time.time() + prazo, False
@@ -27,11 +27,18 @@ class LLM:
         try:
             for n, p in enumerate(self.provs):
                 cota = (fim - time.time()) / (len(self.provs) - n)  # um provedor travado não consome o tempo dos seguintes
+                if teto: cota = min(cota, teto)  # simulação não segura a vaga única por minutos
                 if cota < 1: break
                 try:
-                    async with asyncio.timeout(cota): return await self._um(p, sistema, usuario, esquema, fila, max_tokens)
+                    async with asyncio.timeout(cota):
+                        try: return await self._um(p, sistema, usuario, esquema, fila, max_tokens)
+                        except (httpx.RemoteProtocolError, httpx.ReadError, httpx.HTTPStatusError) as e:
+                            # com a GPU ocupada, a fila derruba o pedido (502) antes de ele chegar ao modelo: repetir uma vez resolve
+                            if isinstance(e, httpx.HTTPStatusError) and e.response.status_code not in (502, 503): raise
+                            await asyncio.sleep(1)
+                            return await self._um(p, sistema, usuario, esquema, fila, max_tokens)
                 except (httpx.HTTPError, TimeoutError, ValueError, KeyError, IndexError, TypeError) as e:
-                    grave = grave or not isinstance(e, TimeoutError) or cota >= 15  # estourar um prazo curto não prova que a IA caiu
+                    grave = grave or isinstance(e, httpx.HTTPError) or isinstance(e, TimeoutError) and cota >= 15  # prazo curto estourado ou resposta malformada não provam que a IA caiu
                     self.uso["falhas"] += 1
                     self.ultimo_erro = f"{p['modelo']}: {type(e).__name__} {str(e)[:150] or f'sem resposta em {cota:.0f}s'}"
                     log.warning("provedor falhou: %s", self.ultimo_erro)

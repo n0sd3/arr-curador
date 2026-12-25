@@ -224,7 +224,7 @@ def test_llm_cascata_e_disjuntor():
     chamadas = []
     def f(r):
         chamadas.append(r.url.host)
-        if r.url.host == "um": return httpx.Response(200, json={"choices": [{"message": {"content": "não é json"}, "finish_reason": "stop"}]})
+        if r.url.host == "um": return httpx.Response(500)
         return httpx.Response(200, json={"choices": [{"message": {"content": "<think>x</think>```json\n{\"a\":1}\n```"}, "finish_reason": "stop"}], "usage": {"total_tokens": 3}})
     async def dois():
         l = LLM([{"url": "http://um/v1", "modelo": "x"}, {"url": "http://dois/v1", "modelo": "y"}], httpx.AsyncClient(transport=httpx.MockTransport(f)))
@@ -270,9 +270,9 @@ def test_obra_recem_adicionada_e_vista_na_primeira_busca():
 
 def test_erro_em_um_alvo_nao_derruba_os_outros():
     m, _ = montar_motor(IA(ordem)); orig = m._atual
-    async def falha(a, o, t, e):
+    async def falha(a, o, t, e, ate=None):
         if e == [2]: raise RuntimeError("HTTP 500")
-        return await orig(a, o, t, e)
+        return await orig(a, o, t, e, ate)
     m._atual = falha; e2 = DUB.replace("E01", "E02")
     _, s = rodar(m, [DUB, e2]); assert "CURADORXX" in s[e2] and "CURADORXX" not in s[DUB] and "CURADOR" in s[DUB]
 
@@ -389,9 +389,7 @@ def test_simulacao_que_termina_depois_do_grab_ainda_e_comparada():
         m, a = montar_motor(IA(ordem)); t = Tarefas(m); passado = lambda s: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - s))
         a.hist = [{"downloadId": "h", "seriesId": 1, "episodeId": 11, "sourceTitle": LEG, "date": passado(20), "data": {}}]
         asyncio.run(t.historico()); assert m.db.x("select * from decisoes") == []  # o grab chegou ao histórico antes da simulação
-        o = SERIE; its = [item(LEG), item(DUB)]
-        for i in its: i["ident"] = asyncio.run(m.identificar("sonarr", i["titulo"]))
-        asyncio.run(m._avaliar_sombra(a, "busca", [(o, 1, [1], its)], time.time() - 25))
+        asyncio.run(m.processar("sonarr", "busca", [item(LEG), item(DUB)], simular=True, sombra_ts=time.time() - 25))
         asyncio.run(t.historico()); assert m.db.um("select grab from decisoes")["grab"] == LEG
     finally: SERIE["qualityProfileId"] = 7
 
@@ -401,3 +399,117 @@ def test_mesma_escolha_manual_nao_vira_licao_duas_vezes():
     for _ in range(2): _, s = rodar(m, [LEG, DUB], origem="interativa"); m.db.x("update decisoes set assinatura='x'||id")
     a.hist = [{"downloadId": "h", "seriesId": 1, "episodeId": 11, "sourceTitle": s[LEG], "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 1)), "data": {"releaseSource": "InteractiveSearch"}}]
     t = Tarefas(m); asyncio.run(t.historico()); asyncio.run(t.historico()); assert len(m.db.x("select * from licoes")) == 2  # obra e tipo, uma vez só
+
+
+# ------------------------------------------------------------------ segunda revisão e teste com dados reais
+@pytest.fixture
+def tradicional():
+    SERIE["qualityProfileId"] = 6
+    yield
+    SERIE.update(qualityProfileId=7, seriesType="standard"); SERIE.pop("genres", None)
+
+
+def llm_de(f): return LLM([{"url": "http://um/v1", "modelo": "x"}], httpx.AsyncClient(transport=httpx.MockTransport(f)))
+def fala(c): return httpx.Response(200, json={"choices": [{"message": {"content": c}, "finish_reason": "stop"}]})
+
+
+def test_pedido_derrubado_pela_fila_e_repetido_uma_vez():
+    n = []
+    def f(r): n.append(1); return httpx.Response(502) if len(n) == 1 else fala('{"a":1}')
+    async def g():
+        l = llm_de(f); assert await l.json("s", "u", {}) == {"a": 1} and l.pausa_ate == 0
+        n[:] = [0, 0]; l = llm_de(lambda r: n.append(1) or httpx.Response(502))
+        with pytest.raises(IAIndisponivel): await l.json("s", "u", {})
+        assert len(n) == 4 and l.pausa_ate > time.time()
+        l = llm_de(lambda r: fala("não é json"))
+        with pytest.raises(IAIndisponivel): await l.json("s", "u", {})
+        assert l.pausa_ate == 0  # resposta malformada não desliga a IA para os outros
+    asyncio.run(g())
+
+
+def test_modo_tradicional_responde_sem_esperar_arr_nem_ia(tradicional):
+    m, a = montar_motor(IA(ordem)); orig = a.parse
+    async def lento(t): await asyncio.sleep(.3); return await orig(t)
+    a.parse = lento
+    async def f():
+        its = [item(LEG), item("Coisa vaga do teste obra 05")]; t0 = time.time(); await m.processar("sonarr", "rss", its); dt = time.time() - t0
+        assert dt < .2 and m.llm.n == 0 and [i["saida"] for i in its] == [i["titulo"] for i in its]
+        await asyncio.gather(*m.fundo)
+    asyncio.run(f()); assert m.db.um("select count(*) n from decisoes where simulada=1")["n"] == 1
+
+
+def test_ia_so_identifica_na_hora_o_que_pode_ser_do_curador(tradicional):
+    m, a = montar_motor(IA(lambda u: {"obra": "o0", "temporada": 1, "episodios": [3], "pacote": False})); t = "Teste da Obra 3 1080p"
+    assert asyncio.run(m.identificar("sonarr", t, so_perfil=7)) is None and m.llm.n == 0
+    assert asyncio.run(m.identificar("sonarr", t))["episodios"] == [3] and m.llm.n == 1
+
+
+def test_anime_do_indexador_proibido_nao_passa_se_a_identificacao_falha(tradicional):
+    m, a = montar_motor(IA(ordem))
+    async def cai(t): raise RuntimeError("HTTP 500")
+    a.parse = cai; i, j = {**item(DUB), "sem_anime": True}, item(LEG)
+    asyncio.run(m.processar("sonarr", "rss", [i, j])); assert i["omitir"] and not j.get("omitir")
+
+
+def test_indexador_sem_anime_nem_e_consultado(tradicional):
+    vistos = []
+    g = gateway(lambda r: vistos.append((r.url.host, r.url.params.get("cat"))) or httpx.Response(200, text=RSS), sem_anime=True)
+    asyncio.run(g.buscar("sonarr", "b", {"t": "tvsearch", "cat": "5000,5070"})); assert vistos == [("b", "5000")]
+    vistos.clear(); asyncio.run(g.buscar("sonarr", "b", {"t": "tvsearch", "cat": "5000", "q": "x"}, obra_anime=True)); assert vistos == []
+    m, _ = montar_motor(IA()); b = lambda **p: asyncio.run(m.busca_de_anime("sonarr", p))
+    assert not b(q="Obra Teste S01") and not b(cat="5070")
+    SERIE["genres"] = ["Anime"]; assert b(q="Obra Teste S01") and b(tvdbid="99") and not b(q="Outra") and not asyncio.run(m.busca_de_anime("radarr", {"q": "Obra Teste"}))
+    i = {**item(DUB), "sem_anime": True}; asyncio.run(m.processar("sonarr", "rss", [i])); assert i["omitir"]  # anime cadastrado como série comum
+
+
+def test_simulacao_atrasada_ignora_o_que_chegou_depois_da_consulta(tradicional):
+    m, a = montar_motor(IA(ordem), arquivo={**arquivo("por/eng", "por", DUB), "dateAdded": "2026-01-02T00:00:00Z"}, hist=[{"episodeId": 11, "sourceTitle": DUB, "date": "2026-01-02T00:00:00Z"}])
+    antes = Tarefas.__init__ and __import__("datetime").datetime(2026, 1, 1, tzinfo=__import__("datetime").timezone.utc).timestamp()
+    d = asyncio.run(m.processar("sonarr", "busca", [item(LEG), item(DUB)], simular=True, sombra_ts=antes)); assert d[0]["vencedor"] == DUB
+
+
+def test_portugues_so_provavel_pergunta_e_multi_frances_nao_e_portugues():
+    m, _ = montar_motor(IA(ordem)); pref(m, "global", ("audio_ou_legenda_pt", "sim", "rejeitar"))
+    e = lambda t: rodar(m, [t])[0][0]["candidatos"][0]["estado"]
+    assert e("Obra.Teste.S01E01.MULTi.1080p.WEB-DL.H.264-AAA") == "perguntar" and e("Obra.Teste.S01E01.MULTi.VFF.1080p.WEB-DL.H.264-AAA") == "recusado"
+
+
+def test_grupo_nao_forma_marca():
+    m, _ = montar_motor(IA(ordem)); _, s = rodar(m, ["[CURA-DOR99] Obra Teste 1ª Temporada - 02 1080p LEGENDADO"])
+    x = next(iter(s.values())); assert x.count("CURADOR") == 1 and "CURADOR99" not in x
+
+
+def test_continuacao_que_nao_esta_na_biblioteca_pergunta():
+    m, _ = montar_motor(IA(ordem)); d, _ = rodar(m, ["Obra Teste IV - S01E02 1080p LEGENDADO"]); assert d[0]["candidatos"][0]["estado"] == "perguntar"
+
+
+@pytest.mark.parametrize("t,v", [("X S01-03 1080p", 1), ("X S01+02", 1), ("X S01 S02 S03", 1), ("X Season 1-3", 1), ("X Temporada 1 a 3", 1),
+                                 ("X S01 - 03 [1080p]", 0), ("X Season 2 - 05", 0), ("X S02E05", 0), ("X S01 1080p", 0), ("X Season 2 1080p", 0), ("X S01-1080p", 0)])
+def test_varias_temporadas(t, v): assert bool(leitor.RX_VARIAS.search(t)) == bool(v)
+
+
+def test_pergunta_superada_reabre_e_negada_nao():
+    m, _ = montar_motor(IA(ordem)); pref(m, "global", ("audio_ou_legenda_pt", "sim", "perguntar")); est = lambda: m.db.um("select estado from aprovacoes")["estado"]
+    rodar(m, [EN]); rodar(m, [EN, DUB]); assert est() == "superado"
+    rodar(m, [EN]); assert est() == "pendente"
+    m.db.x("update aprovacoes set estado='negado'"); rodar(m, [EN]); assert est() == "negado"
+
+
+def test_pausa_de_429_sobrevive_a_reinicio():
+    db = Banco(":memory:"); n = []; h = lambda: httpx.AsyncClient(transport=httpx.MockTransport(lambda r: n.append(1) or httpx.Response(429)))
+    for _ in range(2):
+        with pytest.raises(ErroIndexador): asyncio.run(Gateway([{"nome": "A", "url": "http://a"}], db, h()).buscar("sonarr", "a", {"t": "search"}))
+    assert len(n) == 1
+
+
+def test_link_do_indexador_nao_fica_no_historico():
+    m, _ = montar_motor(IA(ordem)); rodar(m, [LEG, DUB]); assert "http://i/" not in m.db.um("select dados from decisoes")["dados"]
+
+
+def test_download_que_nunca_chegou_pode_ser_tentado_de_novo():
+    velho = {**arquivo(), "dateAdded": "2026-01-01T00:00:00Z"}; pego = lambda d, n="a": {"episodeId": 11, "sourceTitle": DUB, "date": d, "downloadId": n}
+    v = lambda *h, arq=velho: rodar(montar_motor(IA(lambda u: {"ordem": sorted((c["id"] for c in u["candidatos"]), key=lambda x: x == "ATUAL"), "motivo": "ok"}), arquivo=arq, hist=list(h))[0], [DUB])[0][0]["vencedor"]
+    assert v(pego("2026-02-01T00:00:00Z")) == DUB  # caso real: pacote pego em outubro, arquivos ainda de agosto
+    assert v(pego("2026-02-01T00:00:00Z"), pego("2026-03-01T00:00:00Z", "b")) is None
+    assert v(pego(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))) is None
+    assert v(pego("2026-02-01T00:00:00Z"), arq={**velho, "dateAdded": "2026-02-02T00:00:00Z"}) is None

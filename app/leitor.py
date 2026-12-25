@@ -7,7 +7,12 @@ import unicodedata
 
 from .arr import MARCA
 
-PT = {"pt", "ptbr", "pt-br", "por", "pob"}
+def anime(o):
+    """Há anime cadastrado como série comum no Sonarr; o gênero do TVDB o denuncia."""
+    return o.get("seriesType") == "anime" or "Anime" in (o.get("genres") or [])
+
+
+PT = {"pt", "ptbr", "pt-br", "ptpt", "pt-pt", "por", "pob"}
 _I = re.I
 RX_TAGS = re.compile(r"\{\s*Tags\s*:\s*([^{}]*)\}", _I)
 RX_AUDIO_PT = re.compile(r"\b(dublad[oa]s?|dublagem|nacional|[áa]udio[ ._-]?(?:pt|portugu[eê]s)(?:[ ._-]?br)?|pt[ ._-]?br[ ._-]?dub|dub[ ._-]?(?:pt[ ._-]?br|por))\b", _I)
@@ -97,7 +102,7 @@ def fatos(titulo, tamanho=0, seeders=None, indexador="", idade_h=None, saber=Non
             if atual in ("?", "provavel") and novo and not (atual == "provavel" and novo == "provavel"):
                 if quem == "a": a, prova_a = novo, f"{tipo} {nome}"
                 else: l, prova_l = novo, f"{tipo} {nome}"
-    if a == "?" and RX_MULTI_A.search(corpo): a, prova_a = "provavel", "título: MULTi"
+    if a == "?" and RX_MULTI_A.search(corpo) and not RX_OUTRO.search(corpo): a, prova_a = "provavel", "título: MULTi"
     if l == "?" and RX_MULTI_S.search(corpo): l, prova_l = "provavel", "título: multi-subs"
     if l in ("?", "provavel") and RX_SO_ING.search(corpo): l, prova_l = "nao", "título: só inglês"
     f["outro_idioma"] = (RX_OUTRO.search(corpo) or [None])[0] if a in "?nao" and l in "?nao" else None
@@ -140,7 +145,8 @@ RX_NUM = [re.compile(r"\b[ST](\d{1,2})[ ._-]?E(\d{1,4})(?:[ ._-]?(?:-|~|E)[ ._-]
 RX_TEMP = [re.compile(r"\b(\d{1,2})\s?[ªa°º]\s*temporada\b", _I), re.compile(r"\btemporada\s*(\d{1,2})\b", _I), re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)\s+season\b", _I),
            re.compile(r"\bseason\s*(\d{1,2})\b", _I), re.compile(r"\bS(\d{1,2})\b(?!E\d)", _I)]
 RX_VARIAS = re.compile(r"\bS\d{1,2}\s?(?:[-~+&]|a|e|to)\s?S\d{1,2}\b(?!E)|\b\d{1,2}(?:\s?[ªa°º]\s*(?:a|à|e|até|-|&)|\s*(?:a|à|e|até))\s*\d{1,2}\s?[ªa°º]\s*temporadas?\b"
-                       r"|\b(?:temporadas|seasons)\s*\d{1,2}\s*(?:a|à|e|até|to|and|-|~|&)\s*\d{1,2}\b", _I)  # pacote com mais de uma temporada
+                       r"|\b(?:temporadas|seasons)\s*\d{1,2}\s*(?:a|à|e|até|to|and|-|~|&)\s*\d{1,2}\b"
+                       r"|\b(?:temporada|season)\s*\d{1,2}(?:\s(?:a|à|e|até|to|and|&)\s|[-~])\d{1,2}\b|\bS\d{1,2}[-~+&]\d{1,2}\b|\bS\d{1,2}[ .]S\d{1,2}\b", _I)  # pacote com mais de uma temporada
 RX_ABS = re.compile(r"(?:\s-\s|\bE(?:p(?:is[oó]dio)?)?[ .]?)(\d{1,4})(?:v\d)?(?=\s*(?:[\[(]|$|END\b))", _I)
 
 

@@ -8,6 +8,7 @@ create table if not exists licoes(id integer primary key, ts real, escopo text, 
 create table if not exists decisoes(id integer primary key, ts real, app text, alvo text, nome text, origem text, modo text, fonte text, simulada integer,
   vencedor text, resumo text, dados text, grab text, assinatura text);
 create index if not exists i_dec on decisoes(app, alvo, ts);
+create index if not exists i_dec_ts on decisoes(ts);
 create table if not exists aprovacoes(id integer primary key, ts real, app text, alvo text, nome text, titulo text, motivo text, dados text, estado text, retorno text,
   unique(app, alvo, titulo));
 create table if not exists reenvios(id integer primary key, ts real, app text, alvo text, nome text, dados text, motivo text, tentativas integer default 0, proxima real, estado text, retorno text);
@@ -23,6 +24,7 @@ class Banco:
         self.c.row_factory = sqlite3.Row
         self.t = threading.RLock()
         self.c.execute("pragma journal_mode=wal")
+        self.c.execute("pragma synchronous=normal")
         self.c.executescript(DDL)
 
     def x(self, sql, *a):

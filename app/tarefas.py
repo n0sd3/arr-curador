@@ -48,7 +48,7 @@ class Tarefas:
     def _tipo(self, dec):
         mem = self.m.arrs["sonarr"]._mem.get("obras")
         o = next((o for o in (mem[1] if mem else []) if str(o["tvdbId"]) == dec["alvo"].split(":")[0]), None)
-        return "tipo:anime" if o and o.get("seriesType") == "anime" else "tipo:serie"
+        return "tipo:anime" if o and leitor.anime(o) else "tipo:serie"
 
     async def historico(self):
         """Lê os grabs novos do *arr: fecha a comparação com a decisão e aprende com escolhas interativas."""

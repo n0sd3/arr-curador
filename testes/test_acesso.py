@@ -20,3 +20,12 @@ def test_porta(tmp_path):
     assert c.post("/api/opcoes", headers={**ok, "content-type": "text/plain"}, content="{}").status_code == 415
     assert c.post("/api/opcoes", headers=ok, json={"prazo_s": 30}).status_code == 200
     assert "Incorrect" in c.get("/torznab/sonarr/todos/api?t=caps&apikey=errada").text
+
+
+def test_indexador_so_manual_passa_no_teste_do_arr_sem_ser_consultado(tmp_path):
+    c = cliente(tmp_path); import app.main as m
+    from app.leitor import numeros
+    async def f(*a, **k): raise AssertionError("consultou")
+    m.gw.idx = {"nyaa": {"nome": "Nyaa", "url": "http://n", "so_manual": True}}; m.gw._um = f; m.arrs["sonarr"] = None
+    x = c.get("/torznab/sonarr/nyaa/api?t=tvsearch&cat=5000,5070&apikey=0123456789abcdef").text
+    assert x.count("<item>") == 1 and "so responde a busca manual" in x and numeros("Curador - este indexador so responde a busca manual") == (None, [], None)
