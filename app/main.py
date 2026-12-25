@@ -108,6 +108,8 @@ async def api_torznab(alvo: str, quais: str, req: Request):
         try: origem = "rss" if rss else "busca" if await arrs[alvo].busca_automatica_ativa() else "interativa"
         except Exception: origem = "incerta"  # noqa: BLE001 - indexador só manual fica fora e nada é reenviado depois
         itens = await gw.buscar(alvo, quais, p, automatico=origem != "interativa", obra_anime=await motor.busca_de_anime(alvo, p))
+        if pista := await motor.obra_buscada(alvo, p):
+            for i in itens: i["pista"] = pista
     except torznab.ErroIndexador as e: return xml(torznab.erro(900, str(e)))
     try:
         async with asyncio.timeout(max(5, 80 - (time.time() - t0))): await motor.processar(alvo, origem, itens)  # o *arr desiste em 100 s e perderia tudo

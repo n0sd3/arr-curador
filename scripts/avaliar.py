@@ -89,7 +89,9 @@ async def main():
     for x in gravadas():
         app = "radarr" if x["params"].get("t") == "movie" else "sonarr"; ar = a[app]
         rss = not ({"q", "tvdbid", "imdbid"} & set(x["params"])); auto = x["indexador"] != "nyaa"
-        its = await g.buscar(app, x["indexador"], x["params"], automatico=auto); n0, t0 = m.llm.uso["chamadas"], time.time()
+        its = await g.buscar(app, x["indexador"], x["params"], automatico=auto); pista = await m.obra_buscada(app, x["params"])
+        for i in its: i["pista"] = pista
+        n0, t0 = m.llm.uso["chamadas"], time.time()
         r0 = ar.n["rede"]; m.db.gravar("prazo_s", 300)
         for tent in range(6):  # GPU ocupada: alvo decidido pela reserva não mede a IA; repete até ela responder
             ds = await m.processar(app, "rss" if rss else "busca", its, simular=True, forcar=MODO)

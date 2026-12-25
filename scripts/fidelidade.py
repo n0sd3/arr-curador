@@ -25,7 +25,7 @@ def ia(modo):
         if modo == "fora": raise httpx.ConnectError("fora")
         if modo == "ocupada": await asyncio.sleep(70)
         c = json.loads(json.loads(r.content)["messages"][1]["content"]).get("candidatos")
-        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({"ordem": [x["id"] for x in c], "motivo": "ok"} if c else {})}, "finish_reason": "stop"}]})
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({"ordem": [x["id"] for x in c]} if c else {})}, "finish_reason": "stop"}]})
     return LLM([{"url": "http://ia/v1", "modelo": "falso"}], httpx.AsyncClient(transport=httpx.MockTransport(f)))
 
 
