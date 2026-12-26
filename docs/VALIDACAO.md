@@ -138,3 +138,13 @@ Backup de Sonarr, Radarr e Prowlarr feito antes. Submodo Híbrido, IA só simula
 - Busca interativa de um filme no BJ: 22 resultados, títulos sem marca.
 - Falta ver um download real passando por ele; o primeiro virá do uso normal.
 - Corrigido logo após ligar: sem o perfil do Curador criado, a IA podia segurar por até 22 s uma busca no BJ com nome brasileiro. Agora ela nunca roda antes da resposta na fase 1.
+
+## 25/12/2026: primeiro dia de simulação analisado
+
+51 decisões, todas simuladas: 40 por regras (nada a baixar), 10 com candidato único e **1 da IA**. **A fase 2 continua não apta.**
+
+- **Certas:** The Apothecary Diaries S03E10 (IA, trocou por versão com áudio em português) e Wild Heart S02E07 a E10 coincidem com o que o Sonarr baixou.
+- **Errada e grave:** um Black Clover de 2023 foi dado como "Rascal Does Not Dream of a Knapsack Kid" e receberia esse título. Na fase 2 o Radarr poderia baixar 24 GB do filme errado. Causa: o nome alternativo russo "... (2023)" perdia as letras e virava só "2023". 24 dos 62 filmes tinham nomes assim ("2", "1", "i"). Corrigido com teste: nomes em outro alfabeto não entram mais na comparação.
+- **Em aberto:** a preferência "todos os animes" não vale para filme de anime no Radarr, que usa só a preferência geral. O mesmo caso passou sem português e sem perguntar.
+
+A correção tem teste, mas não passou por revisão independente.

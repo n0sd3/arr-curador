@@ -169,6 +169,12 @@ def normal(s):
     return re.sub(r"[^a-z0-9]+", " ", s.replace("'", "")).strip()
 
 
+def nomes(o):
+    """Nomes da obra que dá para comparar. Em outro alfabeto só sobrariam os números: "Этот глупый... (2023)" viraria "2023"."""
+    todos = [o["title"], o.get("originalTitle") or "", *(x["title"] for x in o.get("alternateTitles") or [])]
+    return [n for n in todos if not any(c.isalpha() and not unicodedata.name(c, "").startswith(("LATIN", "MODIFIER")) for c in unicodedata.normalize("NFKD", n))]
+
+
 def peso(f, horas):
     """Tamanho por hora em palavras: o modelo pequeno erra a conta quando recebe só números."""
     if not f["tamanho"] or not f["resolucao"]: return "desconhecido"

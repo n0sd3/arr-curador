@@ -479,6 +479,20 @@ def test_grupo_nao_forma_marca():
     x = next(iter(s.values())); assert x.count("CURADOR") == 1 and "CURADOR99" not in x
 
 
+def test_nome_alternativo_em_outro_alfabeto_nao_vira_so_o_ano():
+    """Caso real de 25/12: "Этот глупый... (2023)" virava "2023" e qualquer filme de 2023 era dado como esse."""
+    filme = {"id": 30, "title": "Rascal Does Not Dream", "year": 2023, "alternateTitles": [{"title": "Этот глупый свин (2023)"}, {"title": "青春豚野郎 2"}, {"title": "Seishun Buta Yarō"}]}
+    class Radarr(ArrFalso):
+        filme = True
+        async def obras(self): return [filme]
+        async def req(self, m, rota, corpo=None, **p): return {"title": p["title"]} if rota == "parse" else await super().req(m, rota, corpo, **p)
+    m, _ = montar_motor(); a = Radarr(); m.arrs["radarr"] = a
+    ident = lambda t: asyncio.run(m._identificar(a, t, [filme], 5, None))
+    assert ident("[FLE] Black Clover - Sword of the Wizard King (2023) (BD 1080p HEVC Opus)") is None
+    assert ident("[AAA] Outro Filme - 2 (2023) (1080p)") is None
+    assert ident("[AAA] Seishun Buta Yaro (2023) (1080p)")["obra"] == 30
+
+
 def test_continuacao_que_nao_esta_na_biblioteca_pergunta():
     m, _ = montar_motor(IA(ordem)); d, _ = rodar(m, ["Obra Teste IV - S01E02 1080p LEGENDADO"]); assert d[0]["candidatos"][0]["estado"] == "perguntar"
 

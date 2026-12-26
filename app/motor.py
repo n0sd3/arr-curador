@@ -122,7 +122,7 @@ class Motor:
         """-> {obra, temporada, episodios, canonico|None, duvida|None, parse} ou None (não é da biblioteca)."""
         a = self.arrs[app]
         obras = await a.obras()
-        chave = "id:" + assinar(app, titulo, sorted(o["id"] for o in obras), await a.formatos(), *([pista, CONFERE] if pista else []))
+        chave = "id2:" + assinar(app, titulo, sorted(o["id"] for o in obras), await a.formatos(), *([pista, CONFERE] if pista else []))
         if (g := self.db.lembrar(chave)) is not None: r = g
         else:
             r = await self._identificar(a, titulo, obras, idade_h, limite, so_perfil, pista)
@@ -149,13 +149,13 @@ class Motor:
         palavras = set(leitor.normal(titulo).split())
         for ob in obras:
             ano = str(ob.get("year") or "")
-            for nome in [ob["title"], ob.get("originalTitle") or ""] + [x["title"] for x in ob.get("alternateTitles") or []]:
+            for nome in leitor.nomes(ob):
                 n = leitor.normal(nome)
                 sem = re.sub(rf"\s{ano}$", "", n) if ano else n
                 if not sem: continue
                 if n in seg or sem in seg:
                     achou = n if n in seg else sem
-                    conhecidas = {p for x in [ob["title"], ob.get("originalTitle") or ""] + [y["title"] for y in ob.get("alternateTitles") or []] for p in leitor.normal(x).split()}
+                    conhecidas = {p for x in leitor.nomes(ob) for p in leitor.normal(x).split()}
                     if set(sobra.get(achou, "").split()) - conhecidas: parciais.add(ob["id"])
                     else: inteiros.add(ob["id"])
                     exatos.setdefault(ob["id"], (ob, seg.get(n) or seg.get(sem) or 0, sem != n and n not in seg and ano not in palavras))
@@ -294,7 +294,7 @@ class Motor:
         try: obras = await self.arrs[app].obras()
         except Exception: return True  # noqa: BLE001 - na dúvida, não consulta
         return any(leitor.anime(o) and (str(o["tvdbId"]) == tv or im and (o.get("imdbId") or "").removeprefix("tt") == im or q and any(
-            re.match(rf"{re.escape(n)}\b", q) for x in [o["title"], *(y["title"] for y in o.get("alternateTitles") or [])] if (n := leitor.normal(x)))) for o in obras)
+            re.match(rf"{re.escape(n)}\b", q) for x in leitor.nomes(o) if (n := leitor.normal(x)))) for o in obras)
 
     async def obra_buscada(self, app, p):
         """Obra pedida por código (IMDb, TVDB, TMDb): pista para nomes que o site traduz."""
