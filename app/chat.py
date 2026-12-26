@@ -36,13 +36,13 @@ def some(antes, depois):
 async def conversar(motor, llm, texto, historico):
     from . import leitor
     palavras = set(leitor.normal(texto).split()) - {"o", "a", "de", "do", "da", "the", "e", "em", "of", "to", "in"}
-    escopos, alvos = [["global", "tudo"], ["tipo:anime", "todos os animes"], ["tipo:serie", "séries comuns"], ["tipo:filme", "todos os filmes"]], []
+    escopos, alvos = [["global", "tudo"], ["tipo:anime", "todos os animes, inclusive filmes"], ["tipo:serie", "séries comuns"], ["tipo:filme", "filmes comuns"]], []
     for app, a in motor.arrs.items():
         a._mem.pop("obras", None)  # a pessoa pode citar algo que acabou de adicionar
         try: obras = await a.obras()
         except Exception: continue  # noqa: BLE001 - *arr fora do ar não impede a conversa
         for o in obras:
-            nomes = [o["title"]] + [x["title"] for x in o.get("alternateTitles") or []]
+            nomes = leitor.nomes(o)
             nota = max((len(set(leitor.normal(n).split()) & palavras) / max(1, len(set(leitor.normal(n).split()) - {"the", "a", "of", "o", "to", "in"})) for n in nomes), default=0)
             if nota >= .5: alvos.append((nota, app, o))
     alvos.sort(key=lambda x: -x[0])

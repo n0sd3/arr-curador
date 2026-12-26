@@ -8,8 +8,10 @@ import unicodedata
 from .arr import MARCA
 
 def anime(o):
-    """Há anime cadastrado como série comum no Sonarr; o gênero do TVDB o denuncia."""
-    return o.get("seriesType") == "anime" or "Anime" in (o.get("genres") or [])
+    """Há anime cadastrado como série comum no Sonarr; o gênero do TVDB o denuncia. No Radarr é a palavra-chave do TMDb ou animação japonesa."""
+    gen = o.get("genres") or []
+    return o.get("seriesType") == "anime" or "Anime" in gen or "anime" in (o.get("keywords") or []) \
+        or "Animation" in gen and (o.get("originalLanguage") or {}).get("name") == "Japanese"
 
 
 PT = {"pt", "ptbr", "pt-br", "ptpt", "pt-pt", "por", "pob"}

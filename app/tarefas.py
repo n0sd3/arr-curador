@@ -40,15 +40,10 @@ class Tarefas:
             f"Em {dec['nome']}, a pessoa baixou um release que o motor recusou ({esc['motivo']})"
         if nota: txt += f'. Motivo dado por ela: "{nota[:200]}"'
         chave = dec["alvo"].split(":")[0]
-        tipo = "tipo:filme" if dec["app"] == "radarr" else self._tipo(dec)
+        tipo = self.m.tipo_da_obra(dec["app"], chave)
         for escopo in dict.fromkeys((f"obra:{dec['app']}:{chave}", tipo)):
             self.db.x("insert into licoes(ts,escopo,texto,origem) values(?,?,?,?)", time.time(), escopo, txt, origem)
         return txt
-
-    def _tipo(self, dec):
-        mem = self.m.arrs["sonarr"]._mem.get("obras")
-        o = next((o for o in (mem[1] if mem else []) if str(o["tvdbId"]) == dec["alvo"].split(":")[0]), None)
-        return "tipo:anime" if o and leitor.anime(o) else "tipo:serie"
 
     async def historico(self):
         """Lê os grabs novos do *arr: fecha a comparação com a decisão e aprende com escolhas interativas."""

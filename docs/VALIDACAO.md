@@ -145,6 +145,6 @@ Backup de Sonarr, Radarr e Prowlarr feito antes. Submodo Híbrido, IA só simula
 
 - **Certas:** The Apothecary Diaries S03E10 (IA, trocou por versão com áudio em português) e Wild Heart S02E07 a E10 coincidem com o que o Sonarr baixou.
 - **Errada e grave:** um Black Clover de 2023 foi dado como "Rascal Does Not Dream of a Knapsack Kid" e receberia esse título. Na fase 2 o Radarr poderia baixar 24 GB do filme errado. Causa: o nome alternativo russo "... (2023)" perdia as letras e virava só "2023". 24 dos 62 filmes tinham nomes assim ("2", "1", "i"). Corrigido com teste: nomes em outro alfabeto não entram mais na comparação.
-- **Em aberto:** a preferência "todos os animes" não vale para filme de anime no Radarr, que usa só a preferência geral. O mesmo caso passou sem português e sem perguntar.
+- **Corrigido em 26/12:** a preferência "todos os animes" não valia para filme de anime no Radarr; o mesmo caso passou sem português e sem perguntar. Agora vale: é anime o filme com a palavra-chave `anime` do TMDb ou animação de idioma original japonês (11 dos 62). Filme sem gênero nem palavra-chave no TMDb não é reconhecido (1 caso: Sekirei).
 
-A correção tem teste, mas não passou por revisão independente.
+As duas correções têm teste e passaram por revisão do Codex em 26/12. A revisão achou que a conversa do painel ainda reconhecia filme só pelo ano (corrigido). Foi recusada a sugestão de aproveitar a parte latina de nomes mistos: na biblioteca real ela traria de volta "part1", "3d" e "i". Preferências por filme e lições gravadas antes desta versão não são migradas; não havia nenhuma.

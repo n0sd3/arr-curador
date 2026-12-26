@@ -225,15 +225,17 @@ async def obras(q: str = ""):
 
 
 # --- preferências
+async def carregar(escopo):
+    """Quem é anime vem da lista de obras do *arr."""
+    p = escopo.split(":")
+    if p[0] in ("obra", "temporada") and p[1] in arrs: await arrs[p[1]].obras()
+
+
 def acima_de(escopo):
     p = escopo.split(":")
     acima = ["global"] if escopo != "global" else []
     if p[0] in ("obra", "temporada"):
-        tipo = "tipo:filme" if p[1] == "radarr" else None
-        if not tipo:
-            o = next((o for o in (arrs["sonarr"]._mem.get("obras") or [0, []])[1] if str(o["tvdbId"]) == p[2]), None) if "sonarr" in arrs else None
-            tipo = "tipo:anime" if o and leitor.anime(o) else "tipo:serie"
-        acima.append(tipo)
+        acima.append(motor.tipo_da_obra(p[1], p[2]))
     if p[0] == "temporada": acima.append(f"obra:{p[1]}:{p[2]}")
     return [r for e in acima if (r := db.um("select * from prefs where escopo=?", e))]
 
@@ -266,7 +268,7 @@ def ver_prefs(): return [{**r, "politica": json.loads(r["politica"])} for r in d
 async def interpretar(req: Request):
     d = await req.json()
     if not _escopo_ok(d.get("escopo", "")) or not 3 <= len(d.get("texto", "").strip()) <= 3000: raise HTTPException(422, "escopo ou texto inválido")
-    if "sonarr" in arrs: await arrs["sonarr"].obras()
+    await carregar(d["escopo"])
     txt = texto_efetivo(d["escopo"], d["texto"].strip())
     k = "politica:" + str(hash_(txt))
     pol = db.lembrar(k) or await compilar(d["escopo"], d["texto"].strip())
@@ -297,11 +299,11 @@ def herdar(mudou):
 
 
 async def recompilar():
-    if "sonarr" in arrs: await arrs["sonarr"].obras()
     for r in db.x("select * from prefs order by length(escopo)"):
         if not json.loads(r["politica"]).get("pendente"): continue
+        try: await carregar(r["escopo"])
+        except Exception as e: log.warning("política de %s adiada: %s", r["escopo"], e); continue  # noqa: BLE001 - um *arr fora do ar não segura as outras
         texto = texto_efetivo(r["escopo"], r["texto"])
-        if "sonarr" in arrs: await arrs["sonarr"].obras()  # quem é anime vem desta lista
         try: pol = await compilar(r["escopo"], r["texto"])
         except IAIndisponivel: continue  # continua pendente; a tarefa periódica tenta de novo
         except (ValueError, TypeError) as e: log.warning("política de %s não refeita: %s", r["escopo"], e); continue
@@ -336,7 +338,7 @@ async def feedback(id: int, req: Request):
     d = await req.json()
     r = db.um("select * from decisoes where id=?", id)
     if not r: raise HTTPException(404)
-    if "sonarr" in arrs: await arrs["sonarr"].obras()
+    if r["app"] in arrs: await arrs[r["app"]].obras()
     t = tarefas.registrar_escolha(r, d.get("escolhido"), "correção sua", str(d.get("nota", ""))[:300])
     if not t: raise HTTPException(422, "escolha um candidato diferente do que já venceu")
     return {"licao": t}

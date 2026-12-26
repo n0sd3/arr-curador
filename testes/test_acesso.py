@@ -29,3 +29,14 @@ def test_indexador_so_manual_passa_no_teste_do_arr_sem_ser_consultado(tmp_path):
     m.gw.idx = {"nyaa": {"nome": "Nyaa", "url": "http://n", "so_manual": True}}; m.gw._um = f; m.arrs["sonarr"] = None
     x = c.get("/torznab/sonarr/nyaa/api?t=tvsearch&cat=5000,5070&apikey=0123456789abcdef").text
     assert x.count("<item>") == 1 and "so responde a busca manual" in x and numeros("Curador - este indexador so responde a busca manual") == (None, [], None)
+
+
+def test_preferencia_de_um_filme_de_anime_herda_a_dos_animes(tmp_path):
+    cliente(tmp_path); import asyncio, app.main as m
+    class R:
+        _mem = {}
+        async def obras(self): self._mem["obras"] = (0, [{"tmdbId": 7, "title": "A", "keywords": ["anime"]}, {"tmdbId": 8, "title": "B"}])
+    m.arrs["radarr"] = R()
+    for e in ("tipo:anime", "tipo:filme"): m.db.x("insert into prefs values(?,?,?,'{}',0)", e, e, e)
+    asyncio.run(m.carregar("obra:radarr:7"))
+    assert [[r["escopo"] for r in m.acima_de(f"obra:radarr:{n}")] for n in (7, 8)] == [["tipo:anime"], ["tipo:filme"]]

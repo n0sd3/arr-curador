@@ -98,8 +98,14 @@ class Motor:
     @staticmethod
     def escopos(app, obra, temporada=None):
         chave = f"{app}:{obra['tmdbId'] if app == 'radarr' else obra['tvdbId']}"
-        tipo = "tipo:filme" if app == "radarr" else "tipo:anime" if leitor.anime(obra) else "tipo:serie"
+        tipo = "tipo:anime" if leitor.anime(obra) else "tipo:filme" if app == "radarr" else "tipo:serie"
         return ["global", tipo, f"obra:{chave}"] + ([f"temporada:{chave}:{temporada}"] if temporada is not None else [])
+
+    def tipo_da_obra(self, app, cid):
+        """Escopo de tipo pelo código TMDb/TVDB. Usa a lista já em memória: quem chama a carrega antes."""
+        mem = self.arrs[app]._mem.get("obras") if app in self.arrs else None
+        o = next((o for o in (mem[1] if mem else []) if str(o["tmdbId" if app == "radarr" else "tvdbId"]) == cid), None)
+        return self.escopos(app, o)[1] if o else "tipo:filme" if app == "radarr" else "tipo:serie"
 
     def preferencia(self, escopos):
         """(textos do geral ao específico, política do escopo mais específico). A política de cada escopo já foi compilada com os textos acima dela."""
@@ -331,7 +337,7 @@ class Motor:
         for i in olhar:
             if not i["ident"]: continue
             o = await a.obra(i["ident"]["obra"])
-            if o and i.get("sem_anime") and leitor.anime(o): i["omitir"] = True; continue  # o RSS mistura categorias
+            if o and i.get("sem_anime") and not a.filme and leitor.anime(o): i["omitir"] = True; continue  # o RSS mistura categorias
             if o: grupos.setdefault((o["id"], i["ident"]["temporada"], tuple(i["ident"]["episodios"])), (o, []))[1].append(i)
         decisoes = []
         for (oid, temp, eps), (o, lista) in sorted(grupos.items(), key=lambda g: -len(g[1][1])):

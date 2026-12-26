@@ -13,7 +13,7 @@ O que foi ensaiado e o que não foi está em [VALIDACAO.md](VALIDACAO.md).
 | "B - Legenda PT" com `PT-BR`/`PTBR`, notas e perfis | Os títulos passam sem mudança, então os Custom Formats dão a mesma nota. |
 | O fullSync não desfaz a ligação | O nível de sincronização de cada app passa a *Add and Remove Only*. Em *Full Sync* o Prowlarr **religa** as entradas diretas, e cada busca iria duas vezes ao BJ. |
 
-No Radarr não há etiqueta: hoje o BJ atende filme de anime, e continuará atendendo.
+No Radarr não há etiqueta: o BJ continua respondendo às buscas de filme de anime e, na fase 1, o Radarr pode baixar dele. Nas decisões do Curador, filme de anime segue a preferência dos animes: BJ é recusado e release sem português vira pergunta.
 
 ## Fase 1: ligar com a IA só simulando
 

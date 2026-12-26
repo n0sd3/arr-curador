@@ -493,6 +493,35 @@ def test_nome_alternativo_em_outro_alfabeto_nao_vira_so_o_ano():
     assert ident("[AAA] Seishun Buta Yaro (2023) (1080p)")["obra"] == 30
 
 
+FILME = {"id": 30, "title": "Filme Teste", "tmdbId": 77, "year": 2023, "qualityProfileId": 7, "monitored": True, "runtime": 100, "alternateTitles": []}
+
+
+@pytest.mark.parametrize("extra,sim", [({"keywords": ["anime"]}, True), ({"genres": ["Animation"], "originalLanguage": {"name": "Japanese"}}, True), ({}, False),
+                                       ({"genres": ["Animation"], "originalLanguage": {"name": "English"}, "keywords": ["anime inspired"]}, False),
+                                       ({"genres": ["Action"], "originalLanguage": {"name": "Japanese"}, "keywords": None}, False)])
+def test_filme_de_anime_segue_a_preferencia_dos_animes(extra, sim):
+    class Radarr(ArrFalso):
+        async def req(self, m, rota, corpo=None, **p):
+            if rota == "movie": return [{**FILME, **extra, "qualityProfileId": self.perfil}, {**FILME, "id": 31, "tmdbId": 78, "title": "Outro"}]
+            if rota == "moviefile": return []
+            if rota == "parse": return {"title": p["title"], "movie": FILME, "parsedMovieInfo": {"quality": {"quality": {"id": 3}}}}
+            return await super().req(m, rota, corpo, **p)
+    m, _ = montar_motor(); a = Radarr(); a.app, a.perfil = "radarr", 7; m.arrs["radarr"] = a
+    pol = {**motor.politica.PADRAO, "obrigatorias": [{"campo": "proibir_indexador", "valor": "BJ-Share", "acao": "rejeitar"}, {"campo": "audio_ou_legenda_pt", "valor": "sim", "acao": "perguntar"}]}
+    m.db.x("insert into prefs values('tipo:anime','a','a',?,0)", json.dumps(pol))
+    en, bj = item("Filme.Teste.2023.1080p.WEB-DL.H.264-CCC"), {**item("Filme.Teste.2023.1080p.WEB-DL.DUBLADO.H.264-BBB", idx="BJ-Share"), "sem_anime": True}
+    d = asyncio.run(m.processar("radarr", "busca", [en, bj], simular=True, forcar="ia"))[0]
+    est = {c["titulo"]: c["estado"] for c in d["candidatos"]}
+    assert len(est) == 2  # o BJ aparece recusado, com o motivo, em vez de sumir
+    assert ([est[en["titulo"]], est[bj["titulo"]]] == ["perguntar", "recusado"]) == sim
+    tipo = "tipo:anime" if sim else "tipo:filme"
+    assert m.escopos("radarr", {**FILME, **extra})[1] == m.tipo_da_obra("radarr", "77") == tipo
+    dec = {"app": "radarr", "alvo": "77", "nome": "Filme Teste", "vencedor": None, "dados": json.dumps({"candidatos": [{"ref": "c0", "titulo": "x", "motivo": "y"}]})}
+    Tarefas(m).registrar_escolha(dec, "c0", "teste"); assert {r["escopo"] for r in m.db.x("select escopo from licoes")} == {"obra:radarr:77", tipo}
+    a.perfil = 6; a.esquecer(); bj.pop("omitir", None); m.db.gravar("simular", False)  # fora do Curador, o Radarr recebe o BJ como sempre
+    assert asyncio.run(m.processar("radarr", "rss", [bj])) == [] and bj["saida"] == bj["titulo"] and not bj.get("omitir")
+
+
 def test_continuacao_que_nao_esta_na_biblioteca_pergunta():
     m, _ = montar_motor(IA(ordem)); d, _ = rodar(m, ["Obra Teste IV - S01E02 1080p LEGENDADO"]); assert d[0]["candidatos"][0]["estado"] == "perguntar"
 
