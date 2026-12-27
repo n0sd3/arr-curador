@@ -148,3 +148,18 @@ Backup de Sonarr, Radarr e Prowlarr feito antes. Submodo Híbrido, IA só simula
 - **Corrigido em 26/12:** a preferência "todos os animes" não valia para filme de anime no Radarr; o mesmo caso passou sem português e sem perguntar. Agora vale: é anime o filme com a palavra-chave `anime` do TMDb ou animação de idioma original japonês (11 dos 62). Filme sem gênero nem palavra-chave no TMDb não é reconhecido (1 caso: Sekirei).
 
 As duas correções têm teste e passaram por revisão do Codex em 26/12. A revisão achou que a conversa do painel ainda reconhecia filme só pelo ano (corrigido). Foi recusada a sugestão de aproveitar a parte latina de nomes mistos: na biblioteca real ela traria de volta "part1", "3d" e "i". Preferências por filme e lições gravadas antes desta versão não são migradas; não havia nenhuma.
+
+## 26/12/2026: simulação forçada de 10 obras
+
+Busca manual (inclui o Nyaa, que a busca automática não consulta), com intervalos. Nenhuma obra trocada. A IA fez 5 escolhas: 4 boas e 1 discutível (Lioness S01: BluRay de 50,7 GB com 4 seeders no lugar de WEB-DL de 23,9 GB com 39).
+
+Corrigido com teste e revisado pelo Codex:
+
+- **Temporada:** a IA deu "Frieren S01" como especiais. Agora ela não contraria a temporada escrita no nome; "2nd Season S01" e "II S01" continuam valendo como a 2. `T01` também é lido.
+- **Perguntas inúteis:** não pergunta mais o que não compensaria trocar. Demon Slayer, que já tem áudio em português, passou de 13 perguntas para 0.
+- **Simulação pelo código da obra:** o BJ-Share não achava Jogos Vorazes nem Lioness pelo nome. Agora busca como o Sonarr/Radarr.
+
+**Em aberto:**
+
+- Frieren ainda gera uma pergunta por episódio avulso (16), mesmo com a temporada completa já aceita.
+- O perfil tradicional não aceita 4K, então o Híbrido nunca o escolhe, embora a preferência geral o aceite.

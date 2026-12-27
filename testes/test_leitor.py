@@ -110,7 +110,7 @@ def test_gravacao_de_cinema():
 
 
 def test_varias_temporadas():
-    for t in ("Landman - 1ª a 2ª Temporada Completa", "Landman S01-S03 1080p", "Landman Temporadas 1 a 3", "Landman Seasons 1-2"): assert leitor.RX_VARIAS.search(t), t
+    for t in ("Landman - 1ª a 2ª Temporada Completa", "Landman S01-S03 1080p", "Landman Temporadas 1 a 3", "Landman Seasons 1-2", "Landman T1 a T3", "Landman T01-T03"): assert leitor.RX_VARIAS.search(t), t
     for t in ("Landman - 1ª Temporada", "X S01E01-E12", "[G] X S01 - 05 [1080p]", "Landman 2 - 1ª Temporada Episódio 07"): assert not leitor.RX_VARIAS.search(t), t
 
 

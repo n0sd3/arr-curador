@@ -142,14 +142,15 @@ def fatos_arquivo(arq, saber=None):
 
 
 # ------------------------------------------------------------------ numeração
+ROMANOS = {"ii": 2, "iii": 3, "iv": 4, "v": 5}
 RX_EPIS = re.compile(r"\bepis[oó]dio\s*(\d{1,4})\b", _I)
 RX_NUM = [re.compile(r"\b[ST](\d{1,2})[ ._-]?E(\d{1,4})(?:[ ._-]?(?:-|~|E)[ ._-]?E?(\d{1,4}))?\b", _I),
           re.compile(r"\b(\d{1,2})x(\d{2,3})()\b", _I)]
 RX_TEMP = [re.compile(r"\b(\d{1,2})\s?[ªa°º]\s*temporada\b", _I), re.compile(r"\btemporada\s*(\d{1,2})\b", _I), re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)\s+season\b", _I),
-           re.compile(r"\bseason\s*(\d{1,2})\b", _I), re.compile(r"\bS(\d{1,2})\b(?!E\d)", _I)]
-RX_VARIAS = re.compile(r"\bS\d{1,2}\s?(?:[-~+&]|a|e|to)\s?S\d{1,2}\b(?!E)|\b\d{1,2}(?:\s?[ªa°º]\s*(?:a|à|e|até|-|&)|\s*(?:a|à|e|até))\s*\d{1,2}\s?[ªa°º]\s*temporadas?\b"
+           re.compile(r"\bseason\s*(\d{1,2})\b", _I), re.compile(r"\b[ST](\d{1,2})\b(?!E\d)", _I)]
+RX_VARIAS = re.compile(r"\b[ST]\d{1,2}\s?(?:[-~+&]|a|e|to)\s?[ST]\d{1,2}\b(?!E)|\b\d{1,2}(?:\s?[ªa°º]\s*(?:a|à|e|até|-|&)|\s*(?:a|à|e|até))\s*\d{1,2}\s?[ªa°º]\s*temporadas?\b"
                        r"|\b(?:temporadas|seasons)\s*\d{1,2}\s*(?:a|à|e|até|to|and|-|~|&)\s*\d{1,2}\b"
-                       r"|\b(?:temporada|season)\s*\d{1,2}(?:\s(?:a|à|e|até|to|and|&)\s|[-~])\d{1,2}\b|\bS\d{1,2}[-~+&]\d{1,2}\b|\bS\d{1,2}[ .]S\d{1,2}\b", _I)  # pacote com mais de uma temporada
+                       r"|\b(?:temporada|season)\s*\d{1,2}(?:\s(?:a|à|e|até|to|and|&)\s|[-~])\d{1,2}\b|\b[ST]\d{1,2}[-~+&]\d{1,2}\b|\b[ST]\d{1,2}[ .][ST]\d{1,2}\b", _I)  # pacote com mais de uma temporada
 RX_ABS = re.compile(r"(?:\s-\s|\bE(?:p(?:is[oó]dio)?)?[ .]?)(\d{1,4})(?:v\d)?(?=\s*(?:[\[(]|$|END\b))", _I)
 
 
@@ -164,6 +165,13 @@ def numeros(titulo):
     if temp is not None and (m := RX_EPIS.search(t)): return temp, [int(m[1])], None
     ab = RX_ABS.search(t)
     return temp, [], int(ab[1]) if ab else None
+
+
+def contraria_temporada(titulo, t):
+    """O título escreve uma temporada e nada nele aponta para `t`? ("X II S01" e "2nd Season S01" valem como a 2)"""
+    limpo = RX_TAGS.sub("", limpar(titulo))
+    escritas = {numeros(titulo)[0], *(int(m[1]) for rx in RX_TEMP for m in rx.finditer(limpo))} - {None}
+    return bool(escritas) and t not in escritas | {ROMANOS[p] for p in normal(limpo).split() if p in ROMANOS}
 
 
 def normal(s):

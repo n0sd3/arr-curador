@@ -424,8 +424,10 @@ async def simular(req: Request):
         t, e = d.get("temporada"), d.get("episodio")
         if type(t) is not int: raise HTTPException(422, "informe a temporada")
         p = {"t": "tvsearch", "q": o["title"], "season": str(t), "cat": "5070" if leitor.anime(o) else "5000"} | ({"ep": str(e)} if type(e) is int else {})
-    try: itens = await gw.buscar(a.app, "todos", p, obra_anime=not a.filme and leitor.anime(o))
+    try: itens = await gw.buscar_obra(a.app, p, {k.lower(): o.get(k) for k in ("imdbId", "tmdbId", "tvdbId")}, obra_anime=not a.filme and leitor.anime(o))
     except torznab.ErroIndexador as e: raise HTTPException(502, str(e)) from None
+    for i in itens:
+        if i["por_codigo"]: i["pista"] = o["id"]
     ds = [x for x in await motor.processar(a.app, "simulacao", itens, simular=True, forcar=d.get("modo", "ia")) if x["obra"] == o["id"]]
     return {"encontrados": len(itens), "decisoes": [x["id"] for x in ds]}
 

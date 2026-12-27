@@ -88,6 +88,20 @@ class Gateway:
         if nomes and len(erros) == len(nomes): raise ErroIndexador("; ".join(erros))
         return itens
 
+    async def buscar_obra(self, app, params, codigos, obra_anime=False):
+        """Busca manual como o *arr faz: pelo código da obra onde o site aceita; sem código ou sem resultado, pelo nome."""
+        async def um(nome):
+            no = fromstring(await self._um(nome, {"t": "caps"})).find("searching/" + ("movie-search" if params["t"] == "movie" else "tv-search"))
+            aceita = (no.get("supportedParams") or "").split(",") if no is not None and no.get("available") == "yes" else []
+            cod = {k: str(v) for k, v in codigos.items() if v and k in aceita}
+            achados = await self.buscar(app, nome, {k: v for k, v in params.items() if k != "q"} | cod, obra_anime=obra_anime) if cod else []
+            return [{**i, "por_codigo": True} for i in achados] or [{**i, "por_codigo": False} for i in await self.buscar(app, nome, params, obra_anime=obra_anime)]
+        rs = await asyncio.gather(*(um(n) for n in self.escolher(app, "todos", anime=obra_anime)), return_exceptions=True)
+        erros = [r for r in rs if isinstance(r, BaseException)]
+        if outro := next((e for e in erros if not isinstance(e, ErroIndexador)), None): raise outro
+        if rs and len(erros) == len(rs): raise ErroIndexador("; ".join(map(str, erros)))
+        return [{**i, "id": f"i{n}"} for n, i in enumerate(i for r in rs if isinstance(r, list) for i in r)]
+
     @staticmethod
     def _item(el, nome):
         at = {a.get("name", "").lower(): a.get("value") for ns in ("torznab", "newznab") for a in el.findall(f"{{{NS[ns]}}}attr")}
